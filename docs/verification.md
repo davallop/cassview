@@ -1,0 +1,49 @@
+# Verification · 0.14.0 preview
+
+[Home](../README.md) · [Run the tests](build.md)
+
+## Application tests
+
+| Environment | Result |
+| --- | --- |
+| Windows with Cassandra 4.1.12 | 49 passed, 2 transport cases reserved for the encrypted lab |
+| Windows with Cassandra 5.0.9 | 49 passed, 2 transport cases reserved for the encrypted lab |
+| Cassandra 4.1.12 with authentication | 2 additional tests passed with mandatory mutual TLS, role changes and an isolated SSH forward. |
+
+**51 distinct cases passed.** The two general runs cover the same suite. Both nodes ran in isolated WSL 2 labs.
+The paging test returned 10,000 unique IDs over 101 pages on each node.
+Local read times were 831 ms on 4.1 and 791 ms on 5.0. Both runs estimated
+329,216 bytes of cached pages. These are individual runs, not performance targets.
+
+## Stress and privacy checks
+
+- Built a synthetic schema with 5,000 tables across 100 keyspaces and a shared
+  512-column definition. Expanded one table and verified filtering.
+- Cycled 40 tabs while keeping another session open. Checked reconnect,
+  draft recovery, destructive statement detection and loss of a local socket.
+- Streamed a synthetic 100,000-row CSV, stopped at row 2,500 and verified a
+  complete second read. This exercises the parser, not 100,000 database writes.
+- Verified redaction and the 1,000-entry cap on import error reports.
+- Compared 45 bundled library hashes with the runtime inventory. OSV reported
+  no advisory matches for the supplied Maven versions at review time.
+  See [notice review](notice-review.md) for missing upstream documents.
+
+## Package checks
+
+| Package | Checks performed |
+| --- | --- |
+| Windows MSI | Installed 0.10.0, upgraded to 0.14.0 and verified one registration. Checked launcher and JAR hashes, profile data and SQLite integrity. Uninstalled successfully. |
+| Windows ZIP | Extracted to a test directory, started with an isolated home and verified library creation. |
+| Ubuntu DEB | Upgraded 0.10.0 to 0.14.0. Verified bundled launcher, GNOME Keyring, recovery, developer tools and schema UI under Xvfb. Uninstalled successfully. |
+| RPM | Verified package digests and started the extracted application on Ubuntu. Native installation with dnf remains untested. |
+| AppImage | Verified runtime prefix, launched with --appimage-extract-and-run and checked workspace permissions. FUSE mounting remains untested. |
+
+Linux checks used Ubuntu 24.04 amd64 under WSL 2. AppImage and extracted RPM
+created owner-only workspace directories. The Windows ZIP test requires an
+existing user home folder. All five artifacts passed SHA-256 verification.
+
+## Release limits
+
+The GitHub workflow passed actionlint locally. Hosted builds, native Linux
+desktop accessibility, independent security review, official update checks
+and signing remain open.

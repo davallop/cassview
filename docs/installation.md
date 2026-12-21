@@ -1,0 +1,32 @@
+# Install CassView
+
+[README](../README.md) · [Build from source](build.md) · [Troubleshooting](faq.md)
+
+Use the package for your operating system and CPU. The packages include Java.
+Close CassView and back up your `.cassview` folder before upgrading.
+Keep that backup private. OS vault entries are stored separately.
+
+| System | Installation | Removal |
+| --- | --- | --- |
+| Windows x64 | Run the MSI for the current user. Open CassView from Start. | Settings → Apps → Installed apps |
+| Windows portable | Extract the entire ZIP and run `CassView/CassView.exe`. | Delete the extracted application folder after closing it. |
+| Ubuntu amd64 | Run `sudo apt install ./cassview_0.14.0_amd64.deb`. | `sudo apt remove cassview` |
+| RPM x86_64 | From the package folder use `sudo dnf install ./cassview-0.14.0-1.x86_64.rpm` with the actual filename. | `sudo dnf remove cassview` |
+| Linux AppImage | Run `chmod +x CassView-0.14.0-x86_64.AppImage`, then launch that file. | Delete the AppImage after closing it. |
+
+**Portable** refers to the application files. The app still saves preferences
+under the current user's home directory. Uninstalling leaves those files intact.
+Forget stored accounts inside CassView before removing that folder.
+
+## Check the download
+
+Compare the SHA-256 digest with a trusted copy of the matching checksum file.
+From the download folder, run `Get-FileHash .\CassView-0.14.0.msi` in
+PowerShell or `sha256sum --ignore-missing -c SHA256SUMS-linux` on Linux.
+Preview packages are unsigned. See [verified configurations](verification.md).
+
+## First connection
+
+Open **Connect**, set the local data center, contact points and environment.
+Verify TLS and select a read-only role. Double-click a table to read a bounded
+sample. [Workspace guide](workspace.md) · [Try Demo](../README.md)

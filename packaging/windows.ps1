@@ -1,0 +1,14 @@
+$ErrorActionPreference='Stop'
+$version=([xml](Get-Content pom.xml -Raw)).project.version
+$base="target/v$version"
+$dist="$base/dist"
+$env:Path="$env:JAVA_HOME/bin;$env:Path"
+function Invoke-Checked([string]$tool,[string[]]$arguments) {
+    & $tool @arguments
+    if($LASTEXITCODE){throw "$tool failed with code $LASTEXITCODE"}
+}
+Invoke-Checked java @('packaging/Notices.java',"$base/app")
+Invoke-Checked jpackage @('--type','app-image','--input',"$base/app",'--dest',$dist,'--name','CassView','--main-jar','cassview.jar','--app-version',$version,'--add-modules','ALL-MODULE-PATH','--icon','packaging/CassView.ico','--vendor','Daniel Valdés López')
+Invoke-Checked jpackage @('--type','msi','--win-upgrade-uuid','4C049EF5-0999-3707-A463-A7F8CE8DB3E2','--app-image',"$dist/CassView",'--dest',$dist,'--name','CassView','--app-version',$version,'--win-menu','--win-shortcut','--win-per-user-install','--icon','packaging/CassView.ico','--vendor','Daniel Valdés López')
+[IO.Compression.ZipFile]::CreateFromDirectory((Resolve-Path "$dist/CassView").Path,"$PWD/$dist/CassView-$version-windows-x64.zip",[IO.Compression.CompressionLevel]::Optimal,$true)
+Get-ChildItem "$dist/*.msi","$dist/*.zip"|ForEach-Object {"$((Get-FileHash $_.FullName).Hash.ToLowerInvariant())  $($_.Name)"}|Set-Content "$dist/SHA256SUMS-windows" -Encoding ascii

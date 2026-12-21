@@ -1,0 +1,96 @@
+# Build and test
+
+[Home](../README.md) · [Architecture](architecture.md) · [Test results](verification.md)
+
+## Run from source
+
+Use JDK 21 or newer and Maven 3.9. Run from the repository root.
+
+```sh
+mvn package
+java -jar target/v0.14.0/app/cassview.jar
+```
+
+Keep `lib/` beside the JAR. A Maven clean removes the version's build directory,
+including any local installers inside it.
+
+## Choose a test scope
+
+Run `mvn test` with no test variables for the offline suite.
+Add only the flags needed for your environment. Use a fresh shell to avoid
+carrying test settings into later runs.
+
+| Environment variable | Effect |
+| --- | --- |
+| `CASSVIEW_DESKTOP_TEST=true` | Swing tests, including draft recovery. Requires a desktop or Xvfb. |
+| `CASSVIEW_VAULT_TEST=true` | Creates, updates and removes temporary accounts in the actual OS keyring. |
+| `CASSVIEW_TEST_HOST` | Read-only connection check on port 9042 in datacenter1. |
+| `CASSVIEW_EXPECTED_CLUSTER` | Set the exact test cluster name before enabling writes. |
+| `CASSVIEW_DISPOSABLE_DB=true` | Enables local DDL, data writes, cleanup and socket interruption tests. |
+| `CASSVIEW_LOAD_TEST=true` | Adds a 10,000-row paging test to the disposable suite. |
+| `CASSVIEW_TEST_VIEWS=true` | Exercises materialized views on a lab that supports them. |
+| `CASSVIEW_TEST_ROUTINES=true` | Exercises functions and aggregates on a lab with Java functions enabled. |
+
+**Use disposable tests only on an isolated local node at 127.0.0.1:9042.**
+The host variable alone does not redirect all tests. The suite creates and
+drops temporary keyspaces. See the [CI configuration](../.github/workflows/build.yml)
+for an example using disposable Cassandra services.
+
+## Test encrypted connections separately
+
+The transport suite expects an isolated Cassandra 4 node named
+`CassViewLab4` on loopback, datacenter1, with password authentication.
+Stop the plaintext lab before reusing its port. Use the disposable cassandra account.
+
+1. Supply a short-lived certificate with IP SAN 127.0.0.1 outside JVM default trust.
+   Set `CASSVIEW_LAB_CERT` to its public certificate path and inject
+   `CASSVIEW_LAB_PASSWORD` into the test process.
+2. For mutual TLS set `CASSVIEW_TEST_MTLS=true`, `CASSVIEW_TEST_CLIENT`
+   and `CASSVIEW_TEST_CLIENT_PASSWORD` for the PKCS#12 identity.
+3. For roles and tunnels follow the [transport test settings](administration.md).
+4. Run `mvn -Dtest=TransportTest test`.
+
+## Package the application
+
+Build on the target OS from a fresh checkout. Run Maven first. Both
+scripts include the launcher icon, notices and runtime and write packages
+to `target/v0.14.0/dist/`. Keep previous installers outside this directory
+when cleaning. Use a fresh output folder when rebuilding the same version.
+
+| Target | Tools | Command |
+| --- | --- | --- |
+| Windows x64 | JDK, WiX and PowerShell 7 | `./packaging/windows.ps1` |
+| Ubuntu amd64 | JDK, dpkg-dev, fakeroot, rpm, curl, squashfs-tools | `bash packaging/linux.sh` |
+
+The MSI keeps the original Windows upgrade UUID even when the vendor changes.
+The ZIP contains the full app image. Linux packaging downloads the AppImage
+runtime, verifies its pinned SHA-256 and uses mksquashfs. To build offline
+supply the same verified file via `APPIMAGE_RUNTIME`. If upstream replaces
+the continuous build, review the new runtime and digest together.
+
+Run `java packaging/Icon.java` to regenerate the PNG and multi-size ICO.
+The [workflow](../.github/workflows/build.yml) builds on push, PR, manual
+dispatch and release publication. It uploads workflow artifacts only.
+It has read-only repository permissions.
+
+## Updates and checks
+
+Use `mvn package "-Dcassview.repository=OWNER/REPOSITORY"` to configure the
+manual release check. CI supplies the GitHub project slug. With no slug the
+app makes no network request. The check contacts the public GitHub latest
+release endpoint and compares numeric tags such as v1.0.0.
+
+Run `./packaging/audit.ps1` in PowerShell 7 to compare the bundled libraries
+against the [inventory](dependencies-0.10.csv). Use `-Repo` with a custom
+Maven cache. The optional `-Scan` flag sends public Maven coordinates to
+[OSV](https://osv.dev/) and fails on matches or incomplete responses.
+This check excludes the JVM, OS libraries and bundled native code.
+
+## Signing and distribution
+
+Windows packages are unsigned. For a signed build, sign the executable
+before creating the ZIP and MSI, then sign the MSI using a publisher
+certificate and timestamp. Verify both signatures on a clean Windows host.
+Linux release preparation should include RPM signing and a detached
+signature for the checksum manifest. Keep keys outside the repository.
+Regenerate all checksums after signing. No publisher keys are included.
