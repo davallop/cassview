@@ -5,11 +5,7 @@ Created by **Daniel Valdés López** ([@davallop](https://github.com/davallop)) 
 A desktop client for **Apache Cassandra 4 and 5** on **Windows and Linux**.
 Explore tables, run CQL, edit rows and compare schemas across clusters.
 
-**0.14.0 preview** · [All features](docs/features.md) · [Technical overview](docs/architecture.md) · [Test results](docs/verification.md)
-
-| Local verification | Windows | Linux | Cassandra |
-| --- | --- | --- | --- |
-| [51 tests passed](docs/verification.md) | MSI · ZIP | DEB · RPM · AppImage | 4.1.12 · 5.0.9 |
+[**Download CassView**](#start-cassview) · [All features](docs/features.md) · [Technical overview](docs/architecture.md)
 
 ![CassView with the Explorer, CQL editor and sample orders](docs/screenshots/dark.png)
 
@@ -17,18 +13,21 @@ Explore tables, run CQL, edit rows and compare schemas across clusters.
 
 ## Start CassView
 
-| Platform | Local build | How to start |
-| --- | --- | --- |
-| Windows | `CassView-0.14.0.msi` | Install, then open CassView from Start. |
-| Windows portable | `CassView-0.14.0-windows-x64.zip` | Extract all files and launch CassView.exe. |
-| Linux amd64 | `cassview_0.14.0_amd64.deb` | Open with the package installer on Ubuntu. |
-| Linux RPM | `cassview-0.14.0-1.x86_64.rpm` | Install with your package manager. |
-| Linux portable | `CassView-0.14.0-x86_64.AppImage` | Make executable and run. |
+Choose your platform below. Each download includes Java.
 
-These unsigned packages include Java. Local builds live in `target/v0.14.0/dist/`.
+| Platform | Download | How to start |
+| --- | --- | --- |
+| Windows x64 | [**Download MSI**](https://github.com/davallop/cassview/releases/download/v0.14.0/CassView-0.14.0.msi) | Run the installer, then open CassView from Start. |
+| Windows x64 · Portable | [**Download ZIP**](https://github.com/davallop/cassview/releases/download/v0.14.0/CassView-0.14.0-windows-x64.zip) | Extract the entire ZIP and run `CassView.exe`. |
+| Ubuntu / Debian · amd64 | [**Download DEB**](https://github.com/davallop/cassview/releases/download/v0.14.0/cassview_0.14.0_amd64.deb) | Open the file with your package installer. |
+| Fedora / RHEL · x86_64 | [**Download RPM**](https://github.com/davallop/cassview/releases/download/v0.14.0/cassview-0.14.0-1.x86_64.rpm) | Install the file with your package manager. |
+| Linux x86_64 · Portable | [**Download AppImage**](https://github.com/davallop/cassview/releases/download/v0.14.0/CassView-0.14.0-x86_64.AppImage) | Make the file executable, then run it. |
+
+Packages are unsigned. [Checksums and all downloads](https://github.com/davallop/cassview/releases/tag/v0.14.0)
+
 [Install and upgrade](docs/installation.md) · [Troubleshooting](docs/faq.md)
 
-For a source checkout, follow [Build and test](docs/build.md).
+Prefer to build from source? Follow the [build guide](docs/build.md).
 
 ## Try it without a server
 
@@ -59,8 +58,8 @@ connection in Explorer leaves existing tabs attached to their original connectio
 | Load or generate rows | [Import and export](docs/import-export.md) · [Test data](docs/test-data.md) |
 | Manage a cluster | [Schema designer](docs/schema.md) · [Administration, roles, TLS and SSH](docs/administration.md) |
 | Compare environments or analyze queries | [Developer tools](docs/developer-tools.md) |
-| Understand or verify the code | [Architecture](docs/architecture.md) · [Build and test](docs/build.md) · [Verification](docs/verification.md) |
+| Understand or build the code | [Architecture](docs/architecture.md) · [Build guide](docs/build.md) |
 
-## Project status
+## Project resources
 
-This is a pre-release build. [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+[Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
