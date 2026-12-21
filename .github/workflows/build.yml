@@ -132,7 +132,7 @@ jobs:
             for($i=0;$i -lt 30 -and !$p.HasExited -and !(Test-Path "$out/.cassview/library.db");$i++){Start-Sleep -Seconds 1}
             if($p.HasExited -or !(Test-Path "$out/.cassview/library.db")){throw "Portable launch failed"}
           } finally {if(!$p.HasExited){$p.Kill();$p.WaitForExit()}}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: CassView-${{ matrix.format }}
           path: |
