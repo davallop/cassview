@@ -54,7 +54,7 @@
     <finalName>cassview</finalName>
     <plugins>
       <plugin>
-        <artifactId>maven-compiler-plugin</artifactId><version>3.14.0</version>
+        <artifactId>maven-compiler-plugin</artifactId><version>3.16.0</version>
       </plugin>
       <plugin>
         <artifactId>maven-surefire-plugin</artifactId><version>3.5.3</version>
