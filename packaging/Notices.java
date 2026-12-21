@@ -5,7 +5,7 @@ import java.util.*;
 class Notices {
     public static void main(String[] args)throws Exception{
         var app=Path.of(args[0]);
-        for(String file:List.of("LICENSE","NOTICE","CREDITS.md","THIRD_PARTY_NOTICES.md","docs/dependencies-0.10.csv")){
+        for(String file:List.of("LICENSE","NOTICE","CREDITS.md","THIRD_PARTY_NOTICES.md","docs/dependencies.csv")){
             var src=Path.of(file);
             Files.createDirectories(app.resolve(src).getParent());
             Files.copy(src,app.resolve(src),StandardCopyOption.REPLACE_EXISTING);

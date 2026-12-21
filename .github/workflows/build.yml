@@ -1,6 +1,7 @@
 name: Build and verify
 on:
   push:
+    branches-ignore: ['dependabot/**']
   pull_request:
   workflow_dispatch:
   release:
@@ -23,8 +24,8 @@ jobs:
           --health-cmd "cqlsh -e 'SHOW VERSION'"
           --health-interval 10s --health-timeout 10s --health-retries 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
@@ -38,6 +39,7 @@ jobs:
           CASSVIEW_DESKTOP_TEST: 'true'
   installers:
     strategy:
+      fail-fast: false
       matrix:
         include:
           - os: ubuntu-latest
@@ -46,12 +48,18 @@ jobs:
             format: msi
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
           cache: maven
+      - name: Read package version
+        shell: pwsh
+        run: |
+          $version=([xml](Get-Content pom.xml -Raw)).project.version
+          if($version -notmatch '^[0-9]+\.[0-9]+\.[0-9]+$'){throw 'Invalid package version'}
+          "DIST=target/v$version/dist" >> $env:GITHUB_ENV
       - if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y fakeroot dpkg-dev xvfb xauth rpm squashfs-tools libxtst6 libxi6 libxrender1 libxext6 libfontconfig1 fonts-dejavu-core
       - if: runner.os == 'Windows'
@@ -82,7 +90,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          sudo apt-get install -y ./target/v0.14.0/dist/*.deb
+          sudo apt-get install -y "./$DIST"/*.deb
+          test -d /usr/share/desktop-directories
           trap 'sudo apt-get remove -y cassview' EXIT
           xvfb-run -a bash -se <<'PROBE'
           profile="$(mktemp -d)"
@@ -103,7 +112,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          cd target/v0.14.0/dist
+          cd "$DIST"
           sha256sum -c SHA256SUMS-linux
           rpm -K ./*.rpm
           rpm -qpl ./*.rpm | grep -Fx /opt/cassview/bin/CassView
@@ -125,29 +134,31 @@ jobs:
         shell: pwsh
         run: |
           $out=Join-Path $env:RUNNER_TEMP "cassview-portable"
-          Expand-Archive -Path "target/v0.14.0/dist/*.zip" -DestinationPath $out
+          Expand-Archive -Path "$env:DIST/*.zip" -DestinationPath $out
           $env:JAVA_TOOL_OPTIONS="-Duser.home=$out"
           $p=Start-Process "$out/CassView/CassView.exe" -WindowStyle Hidden -PassThru
           try {
             for($i=0;$i -lt 30 -and !$p.HasExited -and !(Test-Path "$out/.cassview/library.db");$i++){Start-Sleep -Seconds 1}
             if($p.HasExited -or !(Test-Path "$out/.cassview/library.db")){throw "Portable launch failed"}
           } finally {if(!$p.HasExited){$p.Kill();$p.WaitForExit()}}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
-          name: CassView-${{ matrix.format }}
+          name: CassView-${{ runner.os }}
+          compression-level: 0
+          retention-days: 7
           path: |
-            target/v0.14.0/dist/*.deb
-            target/v0.14.0/dist/*.rpm
-            target/v0.14.0/dist/*.AppImage
-            target/v0.14.0/dist/*.zip
-            target/v0.14.0/dist/*.msi
-            target/v0.14.0/dist/SHA256SUMS-*
+            ${{ env.DIST }}/*.deb
+            ${{ env.DIST }}/*.rpm
+            ${{ env.DIST }}/*.AppImage
+            ${{ env.DIST }}/*.zip
+            ${{ env.DIST }}/*.msi
+            ${{ env.DIST }}/SHA256SUMS-*
           if-no-files-found: error
   advisories:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'

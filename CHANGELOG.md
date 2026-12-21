@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.15.0 · In development
+
+- Include desktop menu directories in the DEB for minimal Ubuntu installations.
+- Read package paths from Maven and configure the official update repository.
+- Update the Cassandra driver, FlatLaf, JUnit, build plugins and GitHub Actions.
+
 ## 0.14.0 · Release preparation
 
 - Added launcher icons and Windows ZIP, Linux RPM and AppImage builds.

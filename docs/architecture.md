@@ -62,4 +62,4 @@ Start in [app.cassview](../src/main/java/app/cassview/).
 - **Rows**, **Importer** and **TestData** validate data before applying changes.
 - **Library**, **Recovery**, **Diagnostics** and **Tuning** handle local state and settings.
 
-[Runtime dependencies](dependencies-0.10.csv) · [Test sources](../src/test/java/app/cassview/) · [Verification](verification.md)
+[Runtime dependencies](dependencies.csv) · [Test sources](../src/test/java/app/cassview/) · [Verification](verification.md)

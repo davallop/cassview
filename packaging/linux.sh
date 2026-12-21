@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-version=$(sed -n 's|^  <version>\(.*\)</version>|\1|p' pom.xml)
+version=$(python3 -c 'import xml.etree.ElementTree as ET; print(ET.parse("pom.xml").findtext("{*}version"))')
 [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && $(uname -m) == x86_64 ]]
 base=target/v$version
 dist=$base/dist
@@ -13,7 +13,16 @@ jpackage --type app-image "${args[@]}" --dest "$base/linux"
 image=$base/linux/CassView
 native=(--name CassView --vendor 'Daniel Valdés López' --app-image "$image" --app-version "$version"
         --dest "$dist" --linux-shortcut --linux-package-name cassview --icon src/main/resources/cassview.png)
-jpackage --type deb "${native[@]}" --linux-package-deps 'libxtst6, libxi6, libxrender1, libxext6, libfontconfig1, fonts-dejavu-core'
+jpackage --type deb "${native[@]}" --linux-package-deps 'libxtst6, libxi6, libxrender1, libxext6, libfontconfig1, fonts-dejavu-core, xdg-utils'
+# xdg-desktop-menu expects these system directories even on a minimal OS.
+# Ship them in the package so dpkg creates them before jpackage's postinst.
+deb="$dist/cassview_${version}_amd64.deb"
+stage=$(mktemp -d)
+trap 'rm -rf -- "$stage"' EXIT
+dpkg-deb --raw-extract "$deb" "$stage"
+install -d -m 0755 "$stage/usr/share/desktop-directories" "$stage/usr/share/applications" "$stage/usr/share/icons/hicolor"
+chmod 0755 "$stage"
+dpkg-deb --root-owner-group -Zgzip -z3 --build "$stage" "$deb"
 jpackage --type rpm "${native[@]}" --linux-package-deps 'libXtst, libXi, libXrender, libXext, fontconfig'
 runtime=${APPIMAGE_RUNTIME:-$base/runtime-x86_64}
 if [[ ! -f $runtime ]]; then

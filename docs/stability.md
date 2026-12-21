@@ -69,7 +69,7 @@ IDs across pages and drops the keyspace in a finally block.
 
 ## Dependency review
 
-The [runtime dependency inventory](dependencies-0.10.csv) records the 45
+The [runtime dependency inventory](dependencies.csv) records the 45
 packaged JARs, SHA-256 digests and license names from local Maven POMs
 including parent declarations. Netty 4.1.142.Final, Jackson 2.18.13 and
 SQLite JDBC 3.55.0.0 are included. Before publication review bundled JDK

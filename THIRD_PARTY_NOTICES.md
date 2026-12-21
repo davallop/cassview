@@ -1,7 +1,7 @@
 # Third-party notices
 
 CassView's [Apache 2.0 license](LICENSE) covers its own code.
-The libraries in [the runtime inventory](docs/dependencies-0.10.csv)
+The libraries in [the runtime inventory](docs/dependencies.csv)
 retain their respective terms. The inventory includes artifact names,
 declared licenses and SHA-256 digests.
 

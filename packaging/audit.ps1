@@ -1,7 +1,11 @@
 # Run after mvn package. Inputs are public Maven coordinates only.
-param([string]$Repo="$HOME/.m2/repository",[string]$App="target/v0.14.0/app",[switch]$Scan)
+param([string]$Repo="$HOME/.m2/repository",[string]$App,[switch]$Scan)
 $ErrorActionPreference="Stop"
-$inventory=Import-Csv "$PSScriptRoot/../docs/dependencies-0.10.csv"
+if(!$App){
+    $release=([xml](Get-Content "$PSScriptRoot/../pom.xml" -Raw)).project.version
+    $App="$PSScriptRoot/../target/v$release/app"
+}
+$inventory=Import-Csv "$PSScriptRoot/../docs/dependencies.csv"
 $libs=Get-ChildItem "$App/lib" -Filter *.jar
 if(!$libs -or $inventory.Count -ne $libs.Count){throw 'Update the dependency inventory.'}
 $queries=foreach($lib in $libs){

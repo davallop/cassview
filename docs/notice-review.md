@@ -1,6 +1,6 @@
 # Dependency notice review
 
-[Home](../README.md) · [Third-party notices](../THIRD_PARTY_NOTICES.md) · [Hashes](dependencies-0.10.csv)
+[Home](../README.md) · [Third-party notices](../THIRD_PARTY_NOTICES.md) · [Hashes](dependencies.csv)
 
 These links point to Maven Central artifact directories for the exact versions.
 Inspect the POM, source distribution and upstream notices before publication.
@@ -21,14 +21,14 @@ Review shaded Java code, native binaries and bundled Java runtimes separately.
 | [config-1.4.1.jar](https://repo.maven.apache.org/maven2/com/typesafe/config/1.4.1/) | Apache-2.0 | Check upstream |
 | [dbus-java-core-4.2.1.jar](https://repo.maven.apache.org/maven2/com/github/hypfvieh/dbus-java-core/4.2.1/) | MIT License | Check upstream |
 | [dbus-java-transport-native-unixsocket-4.2.1.jar](https://repo.maven.apache.org/maven2/com/github/hypfvieh/dbus-java-transport-native-unixsocket/4.2.1/) | MIT License | Check upstream |
-| [flatlaf-3.6.1.jar](https://repo.maven.apache.org/maven2/com/formdev/flatlaf/3.6.1/) | The Apache License, Version 2.0 | Embedded files |
+| [flatlaf-3.8.jar](https://repo.maven.apache.org/maven2/com/formdev/flatlaf/3.8/) | The Apache License, Version 2.0 | Embedded files |
 | [HdrHistogram-2.1.12.jar](https://repo.maven.apache.org/maven2/org/hdrhistogram/HdrHistogram/2.1.12/) | Public Domain, per Creative Commons CC0 / BSD-2-Clause | Check upstream |
 | [hkdf-1.1.0.jar](https://repo.maven.apache.org/maven2/at/favre/lib/hkdf/1.1.0/) | Apache License, Version 2.0 | Check upstream |
 | [jackson-annotations-2.18.13.jar](https://repo.maven.apache.org/maven2/com/fasterxml/jackson/core/jackson-annotations/2.18.13/) | The Apache Software License, Version 2.0 | Embedded files |
 | [jackson-core-2.18.13.jar](https://repo.maven.apache.org/maven2/com/fasterxml/jackson/core/jackson-core/2.18.13/) | The Apache Software License, Version 2.0 | Embedded files |
 | [jackson-databind-2.18.13.jar](https://repo.maven.apache.org/maven2/com/fasterxml/jackson/core/jackson-databind/2.18.13/) | The Apache Software License, Version 2.0 | Embedded files |
-| [java-driver-core-4.19.0.jar](https://repo.maven.apache.org/maven2/org/apache/cassandra/java-driver-core/4.19.0/) | Apache 2 | Embedded files |
-| [java-driver-guava-shaded-4.19.0.jar](https://repo.maven.apache.org/maven2/org/apache/cassandra/java-driver-guava-shaded/4.19.0/) | Apache 2 | Check upstream |
+| [java-driver-core-4.19.4.jar](https://repo.maven.apache.org/maven2/org/apache/cassandra/java-driver-core/4.19.4/) | Apache 2 | Embedded files |
+| [java-driver-guava-shaded-4.19.4.jar](https://repo.maven.apache.org/maven2/org/apache/cassandra/java-driver-guava-shaded/4.19.4/) | Apache 2 | Check upstream |
 | [java-keyring-1.0.4.jar](https://repo.maven.apache.org/maven2/com/github/javakeyring/java-keyring/1.0.4/) | BSD-3 | Check upstream |
 | [jffi-1.3.9-native.jar](https://repo.maven.apache.org/maven2/com/github/jnr/jffi/1.3.9/) | The Apache Software License, Version 2.0 | Check upstream |
 | [jffi-1.3.9.jar](https://repo.maven.apache.org/maven2/com/github/jnr/jffi/1.3.9/) | The Apache Software License, Version 2.0 | Check upstream |
@@ -41,7 +41,7 @@ Review shaded Java code, native binaries and bundled Java runtimes separately.
 | [jnr-posix-3.1.15.jar](https://repo.maven.apache.org/maven2/com/github/jnr/jnr-posix/3.1.15/) | Eclipse Public License - v 2.0 / GNU General Public License Version 2 / GNU Lesser General Public License Version 2.1 | Check upstream |
 | [jnr-x86asm-1.0.2.jar](https://repo.maven.apache.org/maven2/com/github/jnr/jnr-x86asm/1.0.2/) | MIT License | Check upstream |
 | [metrics-core-4.1.18.jar](https://repo.maven.apache.org/maven2/io/dropwizard/metrics/metrics-core/4.1.18/) | Apache License 2.0 | Check upstream |
-| [native-protocol-1.5.1.jar](https://repo.maven.apache.org/maven2/com/datastax/oss/native-protocol/1.5.1/) | Apache 2 | Check upstream |
+| [native-protocol-1.5.2.jar](https://repo.maven.apache.org/maven2/com/datastax/oss/native-protocol/1.5.2/) | Apache 2 | Check upstream |
 | [netty-buffer-4.1.142.Final.jar](https://repo.maven.apache.org/maven2/io/netty/netty-buffer/4.1.142.Final/) | Apache License, Version 2.0 | Check upstream |
 | [netty-codec-4.1.142.Final.jar](https://repo.maven.apache.org/maven2/io/netty/netty-codec/4.1.142.Final/) | Apache License, Version 2.0 | Check upstream |
 | [netty-common-4.1.142.Final.jar](https://repo.maven.apache.org/maven2/io/netty/netty-common/4.1.142.Final/) | Apache License, Version 2.0 | Check upstream |
