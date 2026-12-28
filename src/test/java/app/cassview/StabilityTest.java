@@ -37,10 +37,11 @@ class StabilityTest {
         System.setProperty("user.home",home.toString());
         var ui=new CassView[1];
         var confirmations=new ArrayList<String>();
-        var completed=new CountDownLatch(1);
+        var completed=new CompletableFuture<Void>();
         try {
             SwingUtilities.invokeAndWait(()->{
                 try {
+                    com.formdev.flatlaf.FlatLightLaf.setup();
                     var app=ui[0]=new CassView(){
                         boolean confirm(String s){confirmations.add(s);return false;}
                     };
@@ -48,18 +49,25 @@ class StabilityTest {
                     assertTrue(app.confirmTransport(new Profile("test","host",9042,"dc","user",true)));
                     assertTrue(app.confirmTransport(new Profile("test","host",9042,"dc","",false)));
                     assertEquals(1,confirmations.size());
-                    var q=app.open(app.current(),"store","SELECT * FROM orders",null);
+                    var spaces=new ArrayList<>(List.of("store"));
+                    var db=new Demo(){public List<String> spaces(){return List.copyOf(spaces);}};
+                    var link=new Link("Refresh","Testing",db,db.tables());
+                    app.register(link);
+                    var q=app.open(link,"store",Demo.ORDERS.select(),null);
                     q.writes.setSelected(true);
-                    q.request(()->new Page(new String[]{"id"},new Object[][]{{1}},null,""),p->{
-                        q.receive(p,System.nanoTime());
-                        completed.countDown();
-                    },()->{});
-                    q.link.db=new Demo(){public List<String> spaces(){return List.of("new_space");}};
+                    q.request(()->db.run(Demo.ORDERS.select()),p->{
+                        try {
+                            q.receive(p,System.nanoTime());
+                            completed.complete(null);
+                        } catch(Exception e){completed.completeExceptionally(e);}
+                    },()->completed.completeExceptionally(new AssertionError("Demo query failed")));
+                    assertTrue(q.busy);
+                    spaces.clear();
                     q.refresh();
                     assertEquals("store",q.ks());
                 } catch(Exception e){throw new RuntimeException(e);}
             });
-            assertTrue(completed.await(10,TimeUnit.SECONDS));
+            completed.get(10,TimeUnit.SECONDS);
             SwingUtilities.invokeAndWait(()->{
                 var q=ui[0].selected();
                 assertEquals("",q.ks());

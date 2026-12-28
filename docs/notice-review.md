@@ -4,6 +4,16 @@
 
 The 0.16.0 inventory matches all 45 local Maven license declarations and JAR hashes. Of these libraries, 14 contain notice files and 31 need upstream review. The build checks declarations and hashes on each run. It cannot determine whether all required notices are present.
 
+## Source archive checks
+
+The 31 entries marked **Check upstream** correspond to 30 Maven Central source archives because both jffi packages share their sources. None of those archives had a standalone LICENSE, NOTICE, COPYING or COPYRIGHT file under those names. Source comments alone do not establish completeness.
+
+- Review upstream project files first for dbus-java, metrics-core and secret-service. The sampled Java headers contained no license or copyright markers.
+- Check individual copyright headers for ASM, Netty, Guava and JNR. The JAR inventory lists the top-level declaration only.
+- Review native jffi and the Java runtime separately for each platform. Keep the runtime legal directory in the installed application.
+
+## Inventory
+
 These links point to Maven Central artifact directories for the exact versions.
 Inspect the POM, source distribution and upstream notices before publication.
 The extraction result is a packaging check, not a license compatibility determination.

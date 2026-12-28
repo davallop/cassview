@@ -7,6 +7,7 @@
 - Windows Maven verification with a 256 MiB test JVM heap passed 42 tests. Eleven environment-dependent tests were skipped locally.
 - Desktop regression tests cover a schema refresh during a request, reconnect cleanup, credential prompts and page search counts.
 - Offline tests cover DELETE in batches, warning redaction for private statements and eviction of pages with large warnings.
+- Rendered the demo workspace on Windows in light mode at 1320 × 820 and dark mode at 990 × 610. The results toolbar switches to icons in the smaller window.
 - Native Linux accessibility, a full manual UI review and third-party notice review remain open.
 
 ## 0.15.0
