@@ -81,6 +81,15 @@ class DesktopTest {
             }
             SwingUtilities.invokeAndWait(()->{
                 assertEquals(12,first.grid.getRowCount());
+                assertEquals("CQL editor",first.editor.getAccessibleContext().getAccessibleName());
+                assertEquals("Query results",first.grid.getAccessibleContext().getAccessibleName());
+                assertEquals("Search this page",first.results.search.getAccessibleContext().getAccessibleName());
+                assertEquals("Query keyspace",first.space.getAccessibleContext().getAccessibleName());
+                for(String key:java.util.List.of("ENTER","F","L","G")){
+                    var binding=first.editor.getInputMap().get(KeyStroke.getKeyStroke("ctrl "+key));
+                    assertNotNull(binding,key);
+                    assertNotNull(first.editor.getActionMap().get(binding),key);
+                }
                 assertTrue(first.edit.isEnabled());
                 first.results.sorter.toggleSortOrder(0);
                 first.results.sorter.toggleSortOrder(0);

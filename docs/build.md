@@ -38,6 +38,10 @@ for an example using disposable Cassandra services.
 
 ## Test encrypted connections separately
 
+On pushes, manual runs and releases, the **secure-lab** job starts a disposable Cassandra 4.1 container on a GitHub-hosted Ubuntu runner. It generates one-day certificates, requires mutual TLS and checks role changes. The test SSH account permits only local forwarding to the loopback database. The job then exercises two temporary credentials in an isolated Linux keyring. Windows packaging runs the same vault test in Credential Manager.
+
+The lab script is for disposable runners only. For an existing isolated lab, use the following procedure.
+
 The transport suite expects an isolated Cassandra 4 node named
 `CassViewLab4` on loopback, datacenter1, with password authentication.
 Stop the plaintext lab before reusing its port. Use the disposable cassandra account.

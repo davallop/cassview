@@ -10,6 +10,32 @@ on:
 permissions:
   contents: read
 jobs:
+  secure-lab:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Test mutual TLS, roles and SSH on a disposable node
+        env:
+          LAB_RUNNER: ${{ runner.environment }}
+        run: bash packaging/secure-lab.sh
+      - name: Test Linux credential storage in a temporary keyring
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gnome-keyring
+          export XDG_DATA_HOME="$(mktemp -d)"
+          dbus-run-session -- bash -ec '
+            printf "%s" "$(openssl rand -hex 18)" | gnome-keyring-daemon --unlock --components=secrets
+            CASSVIEW_VAULT_TEST=true mvn -B -ntp -Dtest=VaultTest test
+          '
   cassandra:
     runs-on: ubuntu-latest
     strategy:
@@ -67,6 +93,7 @@ jobs:
         run: mvn -B package "-Dcassview.repository=${{ github.repository }}"
         env:
           CASSVIEW_DESKTOP_TEST: 'true'
+          CASSVIEW_VAULT_TEST: 'true'
       - if: runner.os == 'Linux'
         run: xvfb-run -a mvn -B package "-Dcassview.repository=${{ github.repository }}"
         env:
@@ -200,7 +227,7 @@ jobs:
 
   release:
     if: github.event_name == 'release' && github.event.action == 'published' && github.repository == 'davallop/cassview'
-    needs: [cassandra, installers, advisories]
+    needs: [cassandra, installers, advisories, secure-lab]
     runs-on: ubuntu-latest
     concurrency: cassview-publish
     permissions:

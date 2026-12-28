@@ -4,6 +4,9 @@
 
 ## 0.16.0
 
+- Both Windows credential tests passed locally, including account isolation, password replacement and deletion.
+- Desktop tests check accessible names for the editor, keyspace, results and page search. They verify keyboard bindings for Run, Find, Explorer and Results. These checks do not exercise a screen reader.
+
 - Windows Maven verification with a 256 MiB test JVM heap passed 42 tests. Eleven environment-dependent tests were skipped locally.
 - Desktop regression tests cover a schema refresh during a request, reconnect cleanup, credential prompts and page search counts.
 - Offline tests cover DELETE in batches, warning redaction for private statements and eviction of pages with large warnings.
