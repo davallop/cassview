@@ -24,6 +24,10 @@ try {
     }
     $hashes=Get-PackageSet $dir.FullName $version
     if($hashes.Count -ne 7){throw 'Missing assets'}
+    foreach($os in 'Windows','Linux'){
+        $subset=Get-PackageSet $dir.FullName $version -Platforms $os
+        if($subset.Count -ne ($formats[$os].Count+1)){throw "Wrong package count for $os"}
+    }
     $remote=@(foreach($name in $hashes.Keys){
         [pscustomobject]@{name=$name;state='uploaded';digest="sha256:$($hashes[$name])"}
     })

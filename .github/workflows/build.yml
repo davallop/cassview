@@ -142,11 +142,18 @@ jobs:
             for($i=0;$i -lt 30 -and !$p.HasExited -and !(Test-Path "$out/.cassview/library.db");$i++){Start-Sleep -Seconds 1}
             if($p.HasExited -or !(Test-Path "$out/.cassview/library.db")){throw "Portable launch failed"}
           } finally {if(!$p.HasExited){$p.Kill();$p.WaitForExit()}}
+      - name: Verify the platform packages and manifest
+        shell: pwsh
+        run: |
+          . ./packaging/release.ps1
+          $version=([xml](Get-Content pom.xml -Raw)).project.version
+          Get-PackageSet $env:DIST $version -Platforms $env:RUNNER_OS
       - uses: actions/upload-artifact@v7
+        if: github.event_name == 'workflow_dispatch' || github.event_name == 'release'
         with:
           name: CassView-${{ runner.os }}
           compression-level: 0
-          retention-days: 7
+          retention-days: 1
           path: |
             ${{ env.DIST }}/*.deb
             ${{ env.DIST }}/*.rpm
@@ -172,7 +179,7 @@ jobs:
         run: ./packaging/audit.ps1 -Scan
 
   verify-packages:
-    if: github.event_name != 'release'
+    if: github.event_name == 'workflow_dispatch'
     needs: installers
     runs-on: ubuntu-latest
     steps:

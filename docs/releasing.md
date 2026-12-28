@@ -6,7 +6,8 @@
 
 1. Set the numeric version in `pom.xml` and update the changelog.
 2. Run `./packaging/test-release.ps1` in PowerShell 7.4 or newer. It uses temporary packages and a simulated GitHub CLI.
-3. Check that the branch workflow passes. It builds Windows and Linux packages, downloads them together and verifies both SHA-256 manifests. Branch runs cannot publish.
+3. Check that the branch workflow passes. Each runner verifies its packages against its SHA-256 manifest. Push and pull request runs do not store installers.
+4. Run **Build and verify** manually in Actions to test the combined download before publishing. Manual and release runs require available artifact storage and keep the build archives for one day. Manual runs cannot publish.
 
 ## Publish a version
 

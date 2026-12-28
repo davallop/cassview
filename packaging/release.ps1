@@ -2,14 +2,16 @@
 param([string]$Directory='packages')
 $ErrorActionPreference='Stop'
 
-function Get-PackageSet([string]$Path,[string]$Version) {
+function Get-PackageSet([string]$Path,[string]$Version,
+        [ValidateSet('windows','linux')][string[]]$Platforms=@('windows','linux')) {
     if($Version -notmatch '^\d+\.\d+\.\d+$'){throw 'Expected a numeric Maven version.'}
     $groups=[ordered]@{
         windows=@("CassView-$Version.msi","CassView-$Version-windows-x64.zip")
         linux=@("cassview_${Version}_amd64.deb","cassview-$Version-1.x86_64.rpm","CassView-$Version-x86_64.AppImage")
     }
     $hashes=[ordered]@{}
-    foreach($platform in $groups.Keys){
+    foreach($platform in $Platforms){
+        $platform=$platform.ToLowerInvariant()
         $manifest="SHA256SUMS-$platform"
         $file=Join-Path $Path $manifest
         $expected=$groups[$platform]
