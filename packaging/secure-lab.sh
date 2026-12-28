@@ -83,4 +83,4 @@ export CASSVIEW_LAB_CERT="$lab/server.cer" CASSVIEW_LAB_PASSWORD=cassandra
 export CASSVIEW_TEST_MTLS=true CASSVIEW_TEST_CLIENT="$lab/client.p12" CASSVIEW_TEST_CLIENT_PASSWORD="$pass"
 export CASSVIEW_TEST_ROLES=true CASSVIEW_TEST_SSH=true
 export CASSVIEW_TEST_SSH_KEY="$lab/key" CASSVIEW_TEST_KNOWN_HOSTS="$lab/known_hosts"
-mvn -B -ntp -Dtest=TransportTest test
+mvn -B -ntp -U -Dtest=TransportTest test

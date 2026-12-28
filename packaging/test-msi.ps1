@@ -14,6 +14,7 @@ function New-TestProduct([string]$Version) {
   <Product Id="*" Name="CassView test $Version" Language="1033" Version="$Version"
            Manufacturer="CassView" UpgradeCode="4C049EF5-0999-3707-A463-A7F8CE8DB3E2">
     <Package InstallerVersion="500" Compressed="yes" InstallScope="perUser"/>
+    <Media Id="1"/>
     <Directory Id="TARGETDIR" Name="SourceDir">
       <Component Id="Marker" Guid="*">
         <RegistryValue Root="HKCU" Key="Software\CassViewUpgradeTest" Name="Version"
@@ -30,10 +31,11 @@ function New-TestProduct([string]$Version) {
     if($LASTEXITCODE){throw 'Cannot link MSI fixture.'}
 }
 function Invoke-InstallerTest($Mode,$File,$Name,$Expected=0) {
+    $File=(Resolve-Path -LiteralPath $File).ProviderPath
     $log=Join-Path $lab "$Name.log"
     $result=Start-Process msiexec.exe -ArgumentList "$Mode `"$File`" /qn /norestart /L*v `"$log`"" -WindowStyle Hidden -Wait -PassThru
     if($result.ExitCode -ne $Expected){
-        Get-Content $log | Select-String 'Return value 3' -Context 4,0 | Select-Object -First 2
+        Get-Content $log | Select-String 'Return value 3|MainEngineThread|Error [0-9]+' -Context 4,0 | Select-Object -Last 3
         throw "$Name failed with exit code $($result.ExitCode)"
     }
 }
