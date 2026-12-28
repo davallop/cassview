@@ -3,3 +3,6 @@
 *.ps1 text eol=lf
 *.png binary
 *.ico binary
+# Preserve upstream notice bytes, including their original whitespace.
+packaging/notices/** -text -whitespace
+packaging/notices/*.tsv text eol=lf

@@ -4,6 +4,8 @@
 
 ## 0.16.0
 
+- [Hosted validation](https://github.com/davallop/cassview/actions/runs/52356578794) passed 50 general tests on each Cassandra version. The isolated lab passed the remaining TLS, SSH and vault tests, including role changes on Cassandra 4.1.12.
+- The notice verifier rejected missing and modified supplemental files in local tests.
 - Both Windows credential tests passed locally, including account isolation, password replacement and deletion.
 - Desktop tests check accessible names for the editor, keyspace, results and page search. They verify keyboard bindings for Run, Find, Explorer and Results. These checks do not exercise a screen reader.
 
@@ -11,7 +13,7 @@
 - Desktop regression tests cover a schema refresh during a request, reconnect cleanup, credential prompts and page search counts.
 - Offline tests cover DELETE in batches, warning redaction for private statements and eviction of pages with large warnings.
 - Rendered the demo workspace on Windows in light mode at 1320 × 820 and dark mode at 990 × 610. The results toolbar switches to icons in the smaller window.
-- Native Linux accessibility, a full manual UI review and third-party notice review remain open.
+- Native Linux accessibility, a full manual UI review and review of native and shaded dependencies remain open.
 
 ## 0.15.0
 

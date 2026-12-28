@@ -11,6 +11,8 @@ args=(--name CassView --input "$base/app" --main-jar cassview.jar --app-version 
       --add-modules java.se,jdk.unsupported,jdk.crypto.ec,jdk.naming.dns,jdk.security.auth,jdk.management,jdk.localedata)
 jpackage --type app-image "${args[@]}" --dest "$base/linux"
 image=$base/linux/CassView
+java packaging/Notices.java "$image/lib/app" --verify
+test -s "$image/lib/runtime/legal/java.base/LICENSE"
 native=(--name CassView --vendor 'Daniel Valdés López' --app-image "$image" --app-version "$version"
         --dest "$dist" --linux-shortcut --linux-package-name cassview --icon src/main/resources/cassview.png)
 jpackage --type deb "${native[@]}" --linux-package-deps 'libxtst6, libxi6, libxrender1, libxext6, libfontconfig1, fonts-dejavu-core, xdg-utils'

@@ -2,6 +2,10 @@
 
 ## 0.16.0 · In development
 
+- Stop Windows MSI installation when a newer version is present.
+- Bundle upstream notices for 31 JARs and verify their contents in packaged builds.
+- Test mutual TLS, roles, SSH forwarding and operating system credential stores on hosted runners.
+
 - Require typed confirmation for DELETE, including batches and row edits.
 - Repeat the unencrypted credential warning on reconnect and hide private statement warnings.
 - Preserve the active keyspace during requests and reset stale results after schema changes.

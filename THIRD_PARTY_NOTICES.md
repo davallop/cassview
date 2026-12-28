@@ -5,11 +5,16 @@ The libraries in [the runtime inventory](docs/dependencies.csv)
 retain their respective terms. The inventory includes artifact names,
 declared licenses and SHA-256 digests.
 
-Packages contain the inventory and a third-party directory with the license,
-copyright and notice files found in dependency archives. Original JARs
-remain intact under lib. Some projects supply more than one license or
-include native or shaded code. Consult the corresponding upstream sources
-for additional terms. Java runtime notices are in the runtime's legal folder.
+In an installed application, look under `app/third-party/` on Windows or
+`lib/app/third-party/` on Linux. Folders named after JARs contain their
+embedded notices. For libraries without embedded files, `upstream/libraries.tsv`
+maps each JAR to its notice folder. `upstream/sources.tsv` records the SHA-256,
+relative filename and original source for each additional file.
+
+The original JARs remain intact in the application's `lib` directory.
+The Java runtime has its own `legal` directory. Some projects offer multiple
+licenses or include native or shaded code. An upstream notice may also
+describe optional dependencies that CassView does not bundle.
 
 Apache Cassandra is a trademark of the Apache Software Foundation.
 CassView is an independent project.

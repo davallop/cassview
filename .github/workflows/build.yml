@@ -113,6 +113,12 @@ jobs:
       - if: runner.os == 'Windows'
         shell: pwsh
         run: ./packaging/windows.ps1
+      - name: Check MSI upgrade and downgrade behavior
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          LAB_RUNNER: ${{ runner.environment }}
+        run: ./packaging/test-msi.ps1
       - if: runner.os == 'Linux'
         run: bash packaging/linux.sh
       - name: Install DEB and launch under Xvfb
@@ -121,6 +127,7 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get install -y "./$DIST"/*.deb
+          java packaging/Notices.java /opt/cassview/lib/app --verify
           test -d /usr/share/desktop-directories
           trap 'sudo apt-get remove -y cassview' EXIT
           xvfb-run -a bash -se <<'PROBE'
@@ -165,6 +172,8 @@ jobs:
         run: |
           $out=Join-Path $env:RUNNER_TEMP "cassview-portable"
           Expand-Archive -Path "$env:DIST/*.zip" -DestinationPath $out
+          java packaging/Notices.java "$out/CassView/app" --verify
+          if($LASTEXITCODE){throw "Missing or altered portable notices"}
           $env:JAVA_TOOL_OPTIONS="-Duser.home=$out"
           $p=Start-Process "$out/CassView/CassView.exe" -WindowStyle Hidden -PassThru
           try {

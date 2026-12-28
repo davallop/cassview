@@ -6,6 +6,10 @@ Use the package for your operating system and CPU. The packages include Java.
 Close CassView and back up your `.cassview` folder before upgrading.
 Keep that backup private. OS vault entries are stored separately.
 
+Starting with 0.16.0, the Windows MSI checks for a newer installed version
+and stops before replacing it. Older installers do not have this guard.
+Use the latest installer when updating.
+
 | System | Installation | Removal |
 | --- | --- | --- |
 | Windows x64 | Run the MSI for the current user. Open CassView from Start. | Settings → Apps → Installed apps |

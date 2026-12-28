@@ -67,12 +67,22 @@ when cleaning. Use a fresh output folder when rebuilding the same version.
 | Ubuntu amd64 | JDK, Python 3, dpkg-dev, fakeroot, rpm, curl, squashfs-tools | `bash packaging/linux.sh` |
 
 The MSI keeps the original Windows upgrade UUID even when the vendor changes.
+Before signing, `protect-msi.ps1` marks newer versions for detection only
+and adds a launch condition. Hosted Windows builds test the real MSI against
+two synthetic related products. The fixtures have a registry marker only.
+Actual application data migrations require a separate test.
 The ZIP contains the full app image. The DEB ships the desktop menu directories required by xdg-utils on minimal Ubuntu installations. Linux packaging downloads the AppImage
 runtime, verifies its pinned SHA-256 and uses mksquashfs. To build offline
 supply the same verified file via `APPIMAGE_RUNTIME`. If upstream replaces
 the continuous build, review the new runtime and digest together.
 
 Run `java packaging/Icon.java` to regenerate the PNG and multi-size ICO.
+
+Both packaging scripts verify third-party notices in the generated image.
+To repeat the check from the repository root, run
+`java packaging/Notices.java <app-directory> --verify`. Point it at the
+directory containing `cassview.jar`. See [notice maintenance](notice-review.md)
+when changing a dependency.
 The [workflow](../.github/workflows/build.yml) builds on push, PR, manual
 dispatch and release publication. Dependabot branches use the pull request
 run to avoid duplicate builds. Normal builds have read-only permissions.
