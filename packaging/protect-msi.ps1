@@ -17,7 +17,17 @@ try {
     $view.Modify(4,$row)
     if($view.Fetch()){throw 'Multiple downgrade rules found.'}
     $view.Close()
-    Invoke-MsiSql 'INSERT INTO LaunchCondition (`Condition`, Description) VALUES (''Installed OR NOT JP_DOWNGRADABLE_FOUND'', ''A newer version of CassView is already installed.'')'
+    # JDK 21 can omit LaunchCondition. Schedule an MSI error after related products are found.
+    Invoke-MsiSql 'INSERT INTO CustomAction (Action, `Type`, Target) VALUES (''CassViewBlockDowngrade'', 19, ''A newer version of CassView is already installed.'')'
+    foreach($table in 'InstallUISequence','InstallExecuteSequence'){
+        $view=$db.OpenView("SELECT Sequence FROM $table WHERE Action='JpFindRelatedProducts'")
+        $view.Execute()
+        $step=$view.Fetch()
+        if(!$step){throw "Missing related product check in $table"}
+        $seq=$step.IntegerData(1)+1
+        $view.Close()
+        Invoke-MsiSql "INSERT INTO $table (Action, ``Condition``, Sequence) VALUES ('CassViewBlockDowngrade', 'NOT Installed AND JP_DOWNGRADABLE_FOUND', $seq)"
+    }
     $db.Commit()
 } finally {
     [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($db)

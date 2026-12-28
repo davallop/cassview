@@ -37,6 +37,7 @@ class StabilityTest {
         System.setProperty("user.home",home.toString());
         var ui=new CassView[1];
         var confirmations=new ArrayList<String>();
+        var reply=new CompletableFuture<Page>();
         var completed=new CompletableFuture<Void>();
         try {
             SwingUtilities.invokeAndWait(()->{
@@ -45,6 +46,8 @@ class StabilityTest {
                     var app=ui[0]=new CassView(){
                         boolean confirm(String s){confirmations.add(s);return false;}
                     };
+                    app.addNotify();
+                    app.validate();
                     assertFalse(app.confirmTransport(new Profile("test","host",9042,"dc","user",false)));
                     assertTrue(app.confirmTransport(new Profile("test","host",9042,"dc","user",true)));
                     assertTrue(app.confirmTransport(new Profile("test","host",9042,"dc","",false)));
@@ -55,7 +58,7 @@ class StabilityTest {
                     app.register(link);
                     var q=app.open(link,"store",Demo.ORDERS.select(),null);
                     q.writes.setSelected(true);
-                    q.request(()->db.run(Demo.ORDERS.select()),p->{
+                    q.request(reply::get,p->{
                         try {
                             q.receive(p,System.nanoTime());
                             completed.complete(null);
@@ -65,6 +68,8 @@ class StabilityTest {
                     spaces.clear();
                     q.refresh();
                     assertEquals("store",q.ks());
+                    assertTrue(q.refreshPending);
+                    reply.complete(db.run(Demo.ORDERS.select()));
                 } catch(Exception e){throw new RuntimeException(e);}
             });
             completed.get(10,TimeUnit.SECONDS);
@@ -77,6 +82,7 @@ class StabilityTest {
                 assertTrue(q.status.getText().contains("Keyspace unavailable"));
             });
         } finally {
+            reply.cancel(true);
             try {
                 SwingUtilities.invokeAndWait(()->{
                     if(ui[0]!=null){ui[0].dispose();try{ui[0].library.close();}catch(Exception e){throw new RuntimeException(e);}}

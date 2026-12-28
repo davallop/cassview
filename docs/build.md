@@ -68,7 +68,7 @@ when cleaning. Use a fresh output folder when rebuilding the same version.
 
 The MSI keeps the original Windows upgrade UUID even when the vendor changes.
 Before signing, `protect-msi.ps1` marks newer versions for detection only
-and adds a launch condition. Hosted Windows builds test the real MSI against
+and blocks downgrades in both interactive and silent installs. Hosted Windows builds test the real MSI against
 two synthetic related products. The fixtures have a registry marker only.
 Actual application data migrations require a separate test.
 The ZIP contains the full app image. The DEB ships the desktop menu directories required by xdg-utils on minimal Ubuntu installations. Linux packaging downloads the AppImage
