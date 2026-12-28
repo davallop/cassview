@@ -1,8 +1,14 @@
-# Verification · 0.14.0 preview
+# Verification
 
 [Home](../README.md) · [Run the tests](build.md)
 
-## Application tests
+## 0.15.0
+
+- [GitHub Actions](https://github.com/davallop/cassview/actions/runs/50792723953) passed with Cassandra 4.1 and 5.0, Windows and Ubuntu installers, and the dependency scan.
+- Local Windows checks passed for the MSI and portable ZIP. The dependency inventory covers 45 runtime JARs.
+- [Offline release tests](releasing.md) cover incomplete uploads, checksum mismatches and README updates. No release was published during these tests.
+
+## 0.14.0 application tests
 
 | Environment | Result |
 | --- | --- |
@@ -15,7 +21,7 @@ The paging test returned 10,000 unique IDs over 101 pages on each node.
 Local read times were 831 ms on 4.1 and 791 ms on 5.0. Both runs estimated
 329,216 bytes of cached pages. These are individual runs, not performance targets.
 
-## Stress and privacy checks
+### Stress and privacy checks
 
 - Built a synthetic schema with 5,000 tables across 100 keyspaces and a shared
   512-column definition. Expanded one table and verified filtering.
@@ -28,7 +34,7 @@ Local read times were 831 ms on 4.1 and 791 ms on 5.0. Both runs estimated
   no advisory matches for the supplied Maven versions at review time.
   See [notice review](notice-review.md) for missing upstream documents.
 
-## Package checks
+### Package checks
 
 | Package | Checks performed |
 | --- | --- |
@@ -42,7 +48,7 @@ Linux checks used Ubuntu 24.04 amd64 under WSL 2. AppImage and extracted RPM
 created owner-only workspace directories. The Windows ZIP test requires an
 existing user home folder. All five artifacts passed SHA-256 verification.
 
-## Release limits
+### Release limits
 
 The GitHub workflow passed actionlint locally. Hosted builds, native Linux
 desktop accessibility, independent security review, official update checks

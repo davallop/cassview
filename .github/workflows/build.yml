@@ -2,6 +2,7 @@ name: Build and verify
 on:
   push:
     branches-ignore: ['dependabot/**']
+    tags-ignore: ['**']
   pull_request:
   workflow_dispatch:
   release:
@@ -163,6 +164,51 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
+      - name: Validate release safeguards offline
+        shell: pwsh
+        run: ./packaging/test-release.ps1
       - run: mvn -B package -DskipTests
       - shell: pwsh
         run: ./packaging/audit.ps1 -Scan
+
+  verify-packages:
+    if: github.event_name != 'release'
+    needs: installers
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: CassView-*
+          merge-multiple: true
+          path: packages
+      - name: Check both manifests against the five packages
+        shell: pwsh
+        run: |
+          . ./packaging/release.ps1
+          $version=([xml](Get-Content pom.xml -Raw)).project.version
+          Get-PackageSet packages $version
+
+  release:
+    if: github.event_name == 'release' && github.event.action == 'published' && github.repository == 'davallop/cassview'
+    needs: [cassandra, installers, advisories]
+    runs-on: ubuntu-latest
+    concurrency: cassview-publish
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: CassView-*
+          merge-multiple: true
+          path: packages
+      - name: Attach verified installers and refresh stable download links
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ./packaging/release.ps1 -Directory packages

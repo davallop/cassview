@@ -70,8 +70,9 @@ the continuous build, review the new runtime and digest together.
 
 Run `java packaging/Icon.java` to regenerate the PNG and multi-size ICO.
 The [workflow](../.github/workflows/build.yml) builds on push, PR, manual
-dispatch and release publication. It uploads workflow artifacts only.
-It has read-only repository permissions.
+dispatch and release publication. Dependabot branches use the pull request
+run to avoid duplicate builds. Normal builds have read-only permissions.
+Only the [release job](releasing.md) can write to the repository.
 
 ## Updates and checks
 

@@ -4,6 +4,7 @@
 
 - Include desktop menu directories in the DEB for minimal Ubuntu installations.
 - Read package paths from Maven and configure the official update repository.
+- Verify release assets before attaching them and keep README downloads on the latest stable build.
 - Update the Cassandra driver, FlatLaf, JUnit, build plugins and GitHub Actions.
 
 ## 0.14.0 · Release preparation

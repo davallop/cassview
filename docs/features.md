@@ -1,4 +1,4 @@
-# Feature catalog · 0.14.0
+# Feature catalog
 
 [Home](../README.md) · [Architecture](architecture.md) · [Verification](verification.md)
 
