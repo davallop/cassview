@@ -15,7 +15,7 @@ trap cleanup EXIT
 pass=$(openssl rand -hex 20)
 for side in server client; do
   keytool -genkeypair -alias "$side" -keyalg RSA -keysize 2048 -validity 1 \
-    -dname "CN=$side" -ext SAN=ip:127.0.0.1 -storetype PKCS12 \
+    -dname "CN=$side" -ext SAN=ip:127.0.0.1,dns:localhost -storetype PKCS12 \
     -keystore "$lab/$side.p12" -storepass "$pass"
   keytool -exportcert -alias "$side" -keystore "$lab/$side.p12" \
     -storepass "$pass" -file "$lab/$side.cer"

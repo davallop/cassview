@@ -28,12 +28,14 @@ jobs:
           LAB_RUNNER: ${{ runner.environment }}
         run: bash packaging/secure-lab.sh
       - name: Test Linux credential storage in a temporary keyring
+        if: success() || failure()
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends gnome-keyring
           export XDG_DATA_HOME="$(mktemp -d)"
           dbus-run-session -- bash -ec '
             printf "%s" "$(openssl rand -hex 18)" | gnome-keyring-daemon --unlock --components=secrets
+            gnome-keyring-daemon --start --components=secrets
             CASSVIEW_VAULT_TEST=true mvn -B -ntp -Dtest=VaultTest test
           '
   cassandra:
