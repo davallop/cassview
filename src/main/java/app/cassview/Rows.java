@@ -120,7 +120,8 @@ class Rows {
         while(ask(q,"Pending changes · "+t.qualified(),panel,"Review changes")) {
             if(pending.isEmpty()) continue;
             String preview=String.join("\n\n",pending.stream().map(Change::preview).toList());
-            if(!q.link.approve(q,"Independent writes. No rollback. Updates can recreate missing rows.\n\n"+preview)) continue;
+            if(!q.link.approve(q,"Independent writes. No rollback. Updates can recreate missing rows.\n\n"+preview,
+                    pending.stream().anyMatch(Change::delete))) continue;
             q.task(()->{
                 var result=new StringBuilder(); int i=0;
                 for(Change change:pending) {

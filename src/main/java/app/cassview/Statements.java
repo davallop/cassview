@@ -129,7 +129,7 @@ final class Statements {
             String sql=statements.get(i);
             long start=System.nanoTime();
             try {
-                last=db.run(sql,ks,level);
+                last=db.run(sql,ks,level).forStatement(sql);
                 lines.add((i+1)+". OK · "+Query.elapsed(start)+" ms · "+last.rows().length+" rows on first page  "+last.warnings());
             } catch(CancellationException e) {throw e;}
             catch(Exception e) {

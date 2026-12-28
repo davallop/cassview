@@ -2,6 +2,13 @@
 
 [Home](../README.md) · [Run the tests](build.md)
 
+## 0.16.0
+
+- Windows Maven verification with a 256 MiB test JVM heap passed 42 tests. Eleven environment-dependent tests were skipped locally.
+- Desktop regression tests cover a schema refresh during a request, reconnect cleanup, credential prompts and page search counts.
+- Offline tests cover DELETE in batches, warning redaction for private statements and eviction of pages with large warnings.
+- Native Linux accessibility, a full manual UI review and third-party notice review remain open.
+
 ## 0.15.0
 
 - [GitHub Actions](https://github.com/davallop/cassview/actions/runs/50792723953) passed with Cassandra 4.1 and 5.0, Windows and Ubuntu installers, and the dependency scan.

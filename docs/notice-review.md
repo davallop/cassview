@@ -2,6 +2,8 @@
 
 [Home](../README.md) · [Third-party notices](../THIRD_PARTY_NOTICES.md) · [Hashes](dependencies.csv)
 
+The 0.16.0 inventory matches all 45 local Maven license declarations and JAR hashes. Of these libraries, 14 contain notice files and 31 need upstream review. The build checks declarations and hashes on each run. It cannot determine whether all required notices are present.
+
 These links point to Maven Central artifact directories for the exact versions.
 Inspect the POM, source distribution and upstream notices before publication.
 The extraction result is a packaging check, not a license compatibility determination.

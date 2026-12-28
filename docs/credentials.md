@@ -20,6 +20,7 @@ name. Use separate names for separate query contexts.
 
 ## Storage and privacy
 
+- When TLS is off, CassView asks before sending credentials on both connect and reconnect, including saved passwords.
 - If the OS keyring is unavailable or locked, enter the password manually. There is no password file fallback.
 - **Forget** saved entries before deleting the local app directory to avoid leaving credentials in the OS vault.
 - Changing a Cassandra password does not update the vault. Save the new password after connecting.

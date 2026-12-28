@@ -24,12 +24,22 @@ record Table(String space, String name, List<Field> columns) {
 
 record Page(String[] headers, Object[][] rows, Supplier<Page> next, String warnings, List<DataType> types) {
     long estimate() {
-        long bytes=128L+headers.length*64L;
+        long bytes=128L+headers.length*64L+2L*warnings.length();
+        for(String header:headers)if(header!=null)bytes+=2L*header.length();
         for(var row:rows) {
             bytes+=24L+8L*row.length;
             for(Object cell:row) if(cell!=null)bytes+=cell instanceof String s?48L+2L*s.length():48L;
         }
         return bytes;
+    }
+    Page forStatement(String sql) {
+        if((warnings.isEmpty() && next==null) || !Cql.sensitive(sql))return this;
+        return privatePage();
+    }
+    private Page privatePage() {
+        var fetch=next;
+        return new Page(headers,rows,fetch==null?null:()->fetch.get().privatePage(),
+            warnings.isEmpty()?"":"Private statement warning hidden.",types);
     }
     Page snapshot(){return new Page(headers,rows,null,warnings,types);}
     javax.swing.table.TableModel model(){

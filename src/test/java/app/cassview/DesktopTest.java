@@ -87,6 +87,7 @@ class DesktopTest {
                 assertEquals(10491,first.grid.getValueAt(0,0));
                 first.results.search.setText("10483");
                 assertEquals(1,first.grid.getRowCount());
+                assertEquals("1 match",first.results.count.getText());
                 first.results.hidden.add(2);
                 first.results.applyColumns();
                 assertEquals(3,first.grid.getColumnCount());

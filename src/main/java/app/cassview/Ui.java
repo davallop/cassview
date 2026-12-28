@@ -87,10 +87,10 @@ class Link {
     }
     Color color() {
         return switch(env) {
-            case "Production" -> new Color(0xbb354a);
+            case "Development" -> new Color(0x07766a);
             case "Staging" -> new Color(0xa85910);
             case "Testing" -> new Color(0x6554bf);
-            default -> new Color(0x07766a);
+            default -> new Color(0xbb354a);
         };
     }
     JLabel badge() {
@@ -106,7 +106,7 @@ class Link {
         return approve(parent,preview,destructive(preview));
     }
     static boolean destructive(String sql) {
-        return Cql.structure(sql).matches("(?s).*\\b(DROP|TRUNCATE)\\b.*");
+        return Cql.structure(sql).matches("(?s).*\\b(DELETE|DROP|TRUNCATE)\\b.*");
     }
     boolean approve(Component parent,String preview,boolean destructive) {
         var input=new JTextField();

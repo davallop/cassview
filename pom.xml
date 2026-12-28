@@ -2,7 +2,7 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>app.cassview</groupId>
   <artifactId>cassview</artifactId>
-  <version>0.15.0</version>
+  <version>0.16.0</version>
   <properties>
     <cassview.repository>davallop/cassview</cassview.repository>
     <maven.compiler.release>21</maven.compiler.release>

@@ -8,7 +8,7 @@ Use JDK 21 or newer and Maven 3.9. Run from the repository root.
 
 ```sh
 mvn package
-java -jar target/v0.15.0/app/cassview.jar
+java -jar target/v0.16.0/app/cassview.jar
 ```
 
 Keep `lib/` beside the JAR. A Maven clean removes the version's build directory,
@@ -54,7 +54,7 @@ Stop the plaintext lab before reusing its port. Use the disposable cassandra acc
 
 Build on the target OS from a fresh checkout. Run Maven first. Both
 scripts include the launcher icon, notices and runtime and write packages
-to `target/v0.15.0/dist/`. Keep previous installers outside this directory
+to `target/v0.16.0/dist/`. Keep previous installers outside this directory
 when cleaning. Use a fresh output folder when rebuilding the same version.
 
 | Target | Tools | Command |
@@ -82,7 +82,7 @@ app makes no network request. The check contacts the public GitHub latest
 release endpoint and compares numeric tags such as v1.0.0.
 
 Run `./packaging/audit.ps1` in PowerShell 7 to compare the bundled libraries
-against the [inventory](dependencies.csv). Use `-Repo` with a custom
+against the [inventory](dependencies.csv). The audit checks SHA-256 digests and Maven license names, including declarations inherited from parent POMs. Use `-Repo` with a custom
 Maven cache. The optional `-Scan` flag sends public Maven coordinates to
 [OSV](https://osv.dev/) and fails on matches or incomplete responses.
 This check excludes the JVM, OS libraries and bundled native code.

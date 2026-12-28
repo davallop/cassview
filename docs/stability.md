@@ -16,8 +16,10 @@ Reconnect to apply new timeouts and page size. Cassandra may return a
 different number of rows than requested.
 
 Each tab keeps up to five recent pages. Older pages are removed first.
-The current page stays visible even if it exceeds the budget. The estimate
+The current page stays visible even if it exceeds the budget. The estimate includes column names and server warnings. It
 excludes driver buffers, UI components and other tabs.
+
+When a schema refresh arrives during a request, the tab waits for the operation to finish before updating the keyspace selector. If the selected keyspace disappeared, CassView clears the results and resets **Allow changes**. The editor text stays in the tab.
 
 ## Reconnect
 

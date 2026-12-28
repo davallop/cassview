@@ -186,19 +186,30 @@ class Query extends JPanel {
         }
         menu.show(moreTools,0,moreTools.getHeight());
     }
-    boolean refreshing;
+    boolean refreshing,refreshPending;
     void markDirty(boolean changed) {
         dirty=changed;
         caption.setIcon(changed?Glyph.SAVE:null);
         caption.setToolTipText(changed?"Unsaved changes":null);
     }
     void refresh() {
+        if(busy){refreshPending=true;return;}
+        refreshPending=false;
         String prev=ks();
         refreshing=true;
-        space.removeAllItems(); space.addItem("");
-        link.db.spaces().forEach(space::addItem); space.setSelectedItem(prev);
-        refreshing=false;
-        if(!prev.equals(ks()) && !busy) clear();
+        try {
+            var names=new java.util.ArrayList<String>();
+            names.add("");
+            names.addAll(link.db.spaces());
+            space.setModel(new DefaultComboBoxModel<>(names.toArray(String[]::new)));
+            space.setSelectedItem(prev);
+        } finally {refreshing=false;}
+        if(!prev.equals(ks())) {
+            writes.setSelected(false);
+            clear();
+            status.setText("Keyspace unavailable. Select another keyspace before running again.");
+            app.draftsChanged();
+        }
         controls();
     }
     void theme() {
@@ -251,6 +262,7 @@ class Query extends JPanel {
         status.setText("Run a query to see results"); status.setToolTipText(null);controls();
     }
     void controls() {
+        if(!busy && refreshPending){refresh();return;}
         activity.setVisible(busy);activity.setIndeterminate(busy);
         stop.setVisible(running!=null);
         run.setVisible(running==null);
@@ -318,8 +330,9 @@ class Query extends JPanel {
             protected T doInBackground() throws Exception {return action.call();}
             protected void done() {
                 if(running!=this) return;
-                running=null; busy=false; controls();
+                running=null; busy=false;
                 if(isCancelled()) {
+                    controls();
                     status.setText("Stopped waiting. Submitted statements may still complete.");
                     return;
                 }
@@ -421,7 +434,7 @@ class Query extends JPanel {
     void query(String sql,Callable<Page> operation,boolean canEdit,boolean exactTable) {
         long start=System.nanoTime();
         request(()->{
-            try {return operation.call();}
+            try {return operation.call().forStatement(sql);}
             catch(Exception e) {
                 if(Cql.sensitive(sql)) throw new IllegalStateException("Private statement failed. Check syntax and role permissions.");
                 throw e;

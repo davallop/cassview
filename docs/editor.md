@@ -11,6 +11,8 @@
 5. Review the result, elapsed time and warnings. Multiple statements open [script review](productivity.md).
 
 Use **Allow changes** for non-SELECT statements. Check the tab badge before confirming.
+For DELETE, DROP and TRUNCATE, type `DELETE` to confirm. This also applies to scripts and pending row deletions. Production connections require the connection name as well.
+Server warnings are hidden for statements containing the PASSWORD keyword.
 A query with `ALLOW FILTERING` can scan many partitions.
 
 ## Keyboard shortcuts

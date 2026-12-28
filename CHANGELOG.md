@@ -1,6 +1,14 @@
 # Changelog
 
-## 0.15.0 · In development
+## 0.16.0 · In development
+
+- Require typed confirmation for DELETE, including batches and row edits.
+- Repeat the unencrypted credential warning on reconnect and hide private statement warnings.
+- Preserve the active keyspace during requests and reset stale results after schema changes.
+- Count headers and server warnings in the page cache budget.
+- Check inherited Maven license declarations against the dependency inventory.
+
+## 0.15.0 · Release preparation
 
 - Include desktop menu directories in the DEB for minimal Ubuntu installations.
 - Read package paths from Maven and configure the official update repository.

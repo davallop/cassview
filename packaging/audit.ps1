@@ -1,6 +1,22 @@
 # Run after mvn package. Inputs are public Maven coordinates only.
 param([string]$Repo="$HOME/.m2/repository",[string]$App,[switch]$Scan)
 $ErrorActionPreference="Stop"
+function Get-DeclaredTerms($Project,[string]$Repository) {
+    # Resolve inherited declarations using only the already downloaded parent POMs.
+    for($depth=0;$depth -lt 12;$depth++){
+        if($Project.licenses.license){
+            return (($Project.licenses.license | ForEach-Object {$_.name}) -join ' / ')
+        }
+        $parent=$Project.parent
+        if(!$parent){break}
+        $group=$parent.groupId.Replace('.','/')
+        $id=$parent.artifactId
+        $v=$parent.version
+        $path=Join-Path $Repository "$group/$id/$v/$id-$v.pom"
+        $Project=([xml](Get-Content -LiteralPath $path -Raw)).project
+    }
+    throw 'Missing Maven license declaration.'
+}
 if(!$App){
     $release=([xml](Get-Content "$PSScriptRoot/../pom.xml" -Raw)).project.version
     $App="$PSScriptRoot/../target/v$release/app"
@@ -15,6 +31,9 @@ $queries=foreach($lib in $libs){
     $pom=@(Get-ChildItem -LiteralPath $Repo -File -Recurse -Filter "$name.pom")
     if($pom.Count -ne 1){throw "Cannot resolve POM for $name"}
     $project=([xml][IO.File]::ReadAllText($pom[0].FullName)).project
+    if((Get-DeclaredTerms $project $Repo) -cne $entry[0].DeclaredLicense){
+        throw "Review license declaration for $name"
+    }
     $group=if($project.groupId){$project.groupId}else{$project.parent.groupId}
     $version=$pom[0].Directory.Name
     @{package=@{name="$group`:$($project.artifactId)";ecosystem="Maven"};version=$version}

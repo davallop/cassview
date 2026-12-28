@@ -331,7 +331,9 @@ public class CassView extends JFrame {
             } catch(Exception e){error(e);return;}
         }
         if(!profile.route().client().isBlank()){fields.add("PKCS#12 password");fields.add(identity);}
-        if(!ask(this,"Reconnect",fields.toArray(),"Reconnect"))return;
+        if(!ask(this,"Reconnect",fields.toArray(),"Reconnect") || !confirmTransport(profile)){
+            password.setText("");identity.setText("");return;
+        }
         var transport=profile.route().transport(identity.getPassword());
         char[] chars=password.getPassword();
         boolean saved=useVault.isSelected();
@@ -489,6 +491,10 @@ public class CassView extends JFrame {
             for(var c:tabs.getComponents()) if(c instanceof Query q && q.link==link) q.refresh();
         },()->{refreshing.remove(link);if(current()==link) schema();});
     }
+    boolean confirmTransport(Profile profile) {
+        return profile.tls() || profile.user().isBlank() ||
+            confirm("TLS is off. Send credentials without encryption?");
+    }
     boolean confirm(String s) { return ask(this,"Connections",s,"Continue"); }
     void error(Exception e) { Ui.error(this,e); }
     private void connect() {
@@ -565,7 +571,7 @@ public class CassView extends JFrame {
                     throw new IllegalArgumentException("Enter a username and password to save.");
                 if(remember && library.accounts().contains(p) && !confirm("Replace the stored password for "+p.user()+"?")) continue;
                 if (!secret.isEmpty() && p.user().isEmpty()) throw new IllegalArgumentException("Enter a username.");
-                if (!p.tls() && !p.user().isEmpty() && !confirm("TLS is off. Send credentials without encryption?")) continue;
+                if (!confirmTransport(p)) continue;
                 boolean persist = save.isSelected();
                 p.route().transport(new char[0]).validate(p);
                 if(p.route().advanced()&&(reuse||remember))

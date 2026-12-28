@@ -11,6 +11,72 @@ import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import static org.junit.jupiter.api.Assertions.*;
 
 class StabilityTest {
+    @Test void destructiveChangesAndPrivateWarnings(){
+        assertTrue(Link.destructive("BEGIN BATCH DELETE FROM t WHERE k=1; APPLY BATCH;"));
+        assertTrue(Link.destructive("/* comment */ delete value FROM t WHERE k=?"));
+        assertFalse(Link.destructive("SELECT \"delete\", 'DELETE' FROM t /* DELETE */"));
+        var prod=new Link("p","Production",new Demo(),List.of());
+        assertEquals(prod.color(),new Link("other","Unknown",new Demo(),List.of()).color());
+        var db=new Demo(){
+            public Page run(String sql,String ks,String level){
+                return new Page(new String[0],new Object[0][],null,"Server repeated "+sql);
+            }
+        };
+        String privateSql="ALTER ROLE r WITH PASSWORD = 'example-value'";
+        var result=Statements.script(db,List.of(privateSql),"","ONE",false,()->false);
+        assertFalse(result.last().warnings().contains("example-value"));
+        assertFalse(result.lines().toString().contains("example-value"));
+        var paged=new Page(new String[0],new Object[0][],()->db.run(privateSql,"","ONE"),"");
+        assertFalse(paged.forStatement(privateSql).next().get().warnings().contains("example-value"));
+        assertTrue(db.run("SELECT 1","","ONE").forStatement("SELECT 1").warnings().contains("Server"));
+    }
+
+    @Test @EnabledIfEnvironmentVariable(named="CASSVIEW_DESKTOP_TEST",matches="true")
+    void refreshDuringRequest(@TempDir Path home)throws Exception {
+        String previous=System.getProperty("user.home");
+        System.setProperty("user.home",home.toString());
+        var ui=new CassView[1];
+        var confirmations=new ArrayList<String>();
+        var completed=new CountDownLatch(1);
+        try {
+            SwingUtilities.invokeAndWait(()->{
+                try {
+                    var app=ui[0]=new CassView(){
+                        boolean confirm(String s){confirmations.add(s);return false;}
+                    };
+                    assertFalse(app.confirmTransport(new Profile("test","host",9042,"dc","user",false)));
+                    assertTrue(app.confirmTransport(new Profile("test","host",9042,"dc","user",true)));
+                    assertTrue(app.confirmTransport(new Profile("test","host",9042,"dc","",false)));
+                    assertEquals(1,confirmations.size());
+                    var q=app.open(app.current(),"store","SELECT * FROM orders",null);
+                    q.writes.setSelected(true);
+                    q.request(()->new Page(new String[]{"id"},new Object[][]{{1}},null,""),p->{
+                        q.receive(p,System.nanoTime());
+                        completed.countDown();
+                    },()->{});
+                    q.link.db=new Demo(){public List<String> spaces(){return List.of("new_space");}};
+                    q.refresh();
+                    assertEquals("store",q.ks());
+                } catch(Exception e){throw new RuntimeException(e);}
+            });
+            assertTrue(completed.await(10,TimeUnit.SECONDS));
+            SwingUtilities.invokeAndWait(()->{
+                var q=ui[0].selected();
+                assertEquals("",q.ks());
+                assertNull(q.page);
+                assertFalse(q.writes.isSelected());
+                assertFalse(q.busy);
+                assertTrue(q.status.getText().contains("Keyspace unavailable"));
+            });
+        } finally {
+            try {
+                SwingUtilities.invokeAndWait(()->{
+                    if(ui[0]!=null){ui[0].dispose();try{ui[0].library.close();}catch(Exception e){throw new RuntimeException(e);}}
+                });
+            } finally {System.setProperty("user.home",previous);}
+        }
+    }
+
     @Test void boundedCache(){
         var cache=new ArrayList<Page>();
         for(int i=0;i<10000;i++)
@@ -20,6 +86,9 @@ class StabilityTest {
         var large=new Page(new String[]{"content"},new Object[][]{{"x".repeat(600000)}},null,"");
         Query.remember(cache,large,1024*1024);
         assertEquals(List.of(large),cache);
+        var warning=new Page(new String[]{"n"},new Object[0][],null,"w".repeat(600000));
+        Query.remember(cache,warning,1024*1024);
+        assertEquals(List.of(warning),cache);
         assertSame(large.rows()[0][0],large.model().getValueAt(0,0));
         assertFalse(large.model().isCellEditable(0,0));
     }
@@ -70,8 +139,12 @@ class StabilityTest {
                     var tab=app.open(link,"store","",null);
                     tab.editor.append("SELECT 123;");
                     tab.writes.setSelected(true);
+                    var closes=new java.util.concurrent.atomic.AtomicInteger();
+                    link.db=new Demo(){public void close(){closes.incrementAndGet();}};
                     var newer=new Demo();
                     app.replaceSession(link,newer,newer.tables());
+                    assertEquals(1,closes.get());
+                    assertSame(newer,link.db);
                     assertSame(tab,app.selected());assertFalse(tab.writes.isSelected());assertTrue(tab.dirty);
                     assertEquals("SELECT 123;",tab.editor.getText());
                     assertNotNull(tab.grid.getAccessibleContext().getAccessibleName());

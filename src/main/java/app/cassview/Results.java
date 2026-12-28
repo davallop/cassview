@@ -77,7 +77,7 @@ final class Results {
         if(sorter==null) return;
         String term=search.getText();
         sorter.setRowFilter(term.isBlank()?null:RowFilter.regexFilter("(?iu)"+Pattern.quote(term)));
-        count.setText(term.isBlank()?"":grid.getRowCount()+" matches");
+        count.setText(term.isBlank()?"":grid.getRowCount()+(grid.getRowCount()==1?" match":" matches"));
     }
     void columns() {
         var list=new JPanel(new GridLayout(0,1));
