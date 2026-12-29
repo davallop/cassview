@@ -24,10 +24,17 @@ try {
     }
     $hashes=Get-PackageSet $dir.FullName $version
     if($hashes.Count -ne 7){throw 'Missing assets'}
+    $checks=@{}
     foreach($os in 'Windows','Linux'){
         $subset=Get-PackageSet $dir.FullName $version -Platforms $os
         if($subset.Count -ne ($formats[$os].Count+1)){throw "Wrong package count for $os"}
+        $checks[$os]=ConvertTo-Json -Compress -InputObject $subset
     }
+    $merged=Merge-PackageChecks $version $checks.Windows $checks.Linux
+    foreach($file in $hashes.Keys){if($hashes[$file] -cne $merged[$file]){throw "Digest changed for $file"}}
+    Assert-Rejected {Merge-PackageChecks $version '' $checks.Linux} 'Missing checks*'
+    Assert-Rejected {Merge-PackageChecks $version $checks.Linux $checks.Windows} 'Unexpected package count*'
+    Assert-Rejected {Merge-PackageChecks $version ($checks.Windows -replace '[a-f0-9]{64}','invalid') $checks.Linux} 'Invalid digest*'
     $remote=@(foreach($name in $hashes.Keys){
         [pscustomobject]@{name=$name;state='uploaded';digest="sha256:$($hashes[$name])"}
     })
@@ -52,6 +59,8 @@ try {
         }
         if($args[0] -ne 'api'){throw 'Unexpected command'}
         switch($args[1]){
+            'repos/davallop/cassview' {return (@{private=$isPrivate}|ConvertTo-Json)}
+            "repos/davallop/cassview/releases/tags/v$version" {return '{"id":42}'}
             'repos/davallop/cassview/releases/42' {return ($mock | ConvertTo-Json -Depth 4)}
             'repos/davallop/cassview/releases/latest' {return (@{id=$latestId}|ConvertTo-Json)}
             'repos/davallop/cassview/contents/README.md?ref=main' {return ($blob|ConvertTo-Json)}
@@ -68,7 +77,7 @@ try {
     $old=$new.Replace("/v$version","/v0.0.0")
     $blob=@{sha='abc';content=[Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($old));writes=0}
     $expectedContent=[Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($new))
-    $saved=$env:GITHUB_EVENT_NAME,$env:GITHUB_REPOSITORY,$env:GITHUB_EVENT_PATH
+    $saved=$env:GITHUB_EVENT_NAME,$env:GITHUB_REPOSITORY,$env:GITHUB_EVENT_PATH,$env:WINDOWS_CHECKS,$env:LINUX_CHECKS,$env:GITHUB_ACTIONS
     try {
         $env:GITHUB_EVENT_NAME='push'
         $env:GITHUB_REPOSITORY='davallop/cassview'
@@ -79,18 +88,40 @@ try {
         Assert-Rejected {Publish-CassView $dir.FullName} 'Tag and POM*'
         @{action='published';release=$mock}|ConvertTo-Json -Depth 5|Set-Content $env:GITHUB_EVENT_PATH
         $latestId=42
-        Publish-CassView $dir.FullName
+        $env:WINDOWS_CHECKS=$checks.Windows
+        $env:LINUX_CHECKS=$checks.Linux
+        Assert-Rejected {Publish-CassView -Finalize} 'Incomplete release*'
+        Publish-CassView $dir.FullName Linux
+        if($mock.assets.Count -ne 6){throw 'Linux uploaded a Windows asset'}
+        Publish-CassView $dir.FullName Windows
+        Publish-CassView -Finalize
         if($mock.assets.Count -ne 7 -or $blob.writes){throw 'Unexpected prerelease result'}
         $mock.prerelease=$false
         $latestId=43
-        Publish-CassView $dir.FullName
+        Publish-CassView -Finalize
         if($blob.writes){throw 'Older release changed README'}
         $latestId=42
-        Publish-CassView $dir.FullName
+        Publish-CassView $dir.FullName Windows
+        Publish-CassView $dir.FullName Linux
+        if($blob.writes){throw 'A platform runner edited the README'}
+        $env:WINDOWS_CHECKS=$checks.Windows.Replace($digest.Substring(7),('0'*64))
+        Assert-Rejected {Publish-CassView -Finalize} 'Existing release file differs*'
+        $env:WINDOWS_CHECKS=$checks.Windows
+        Publish-CassView -Finalize
         Publish-CassView $dir.FullName
         if($blob.writes -ne 1){throw 'Expected exactly one README update'}
+        $env:GITHUB_ACTIONS='true'
+        Assert-Rejected {Publish-CassView $dir.FullName -PrivateTag "v$version"} 'Private upload requires*'
+        $env:GITHUB_ACTIONS=$null
+        $isPrivate=$false
+        Assert-Rejected {Publish-CassView $dir.FullName -PrivateTag "v$version"} 'Private repository required*'
+        $isPrivate=$true
+        $mock.assets=$remote[1..6]
+        $blob.content=[Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($old))
+        Publish-CassView $dir.FullName -PrivateTag "v$version"
+        if($blob.writes -ne 1 -or $mock.assets.Count -ne 7){throw 'Unexpected private upload result'}
     } finally {
-        $env:GITHUB_EVENT_NAME,$env:GITHUB_REPOSITORY,$env:GITHUB_EVENT_PATH=$saved
+        $env:GITHUB_EVENT_NAME,$env:GITHUB_REPOSITORY,$env:GITHUB_EVENT_PATH,$env:WINDOWS_CHECKS,$env:LINUX_CHECKS,$env:GITHUB_ACTIONS=$saved
     }
     Add-Content (Join-Path $dir.FullName $formats.linux[0]) 'Invalid'
     Assert-Rejected {Get-PackageSet $dir.FullName $version} 'Invalid checksum*'

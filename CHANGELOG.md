@@ -2,6 +2,10 @@
 
 ## 0.16.0 · In development
 
+- Verify both platform manifests without storing installers in GitHub Actions. Support direct uploads to an existing release.
+- Check workspace upgrades, improve connection form accessibility and clarify GitHub update messages.
+- Include libffi and AppImage runtime notices.
+
 - Stop Windows MSI installation when a newer version is present.
 - Bundle upstream notices for 31 JARs and verify their contents in packaged builds.
 - Test mutual TLS, roles, SSH forwarding and operating system credential stores on hosted runners.

@@ -38,7 +38,7 @@ for an example using disposable Cassandra services.
 
 ## Test encrypted connections separately
 
-On pushes, manual runs and releases, the **secure-lab** job starts a disposable Cassandra 4.1 container on a GitHub-hosted Ubuntu runner. It generates one-day certificates, requires mutual TLS and checks role changes. The test SSH account permits only local forwarding to the loopback database. The job then exercises two temporary credentials in an isolated Linux keyring. Windows packaging runs the same vault test in Credential Manager.
+The **secure-lab** job starts a disposable Cassandra 4.1 container on a GitHub-hosted Ubuntu runner. It generates one-day certificates, requires mutual TLS and checks role changes. The test SSH account permits only local forwarding to the loopback database. The job then exercises two temporary credentials in an isolated Linux keyring. Windows packaging runs the same vault test in Credential Manager.
 
 The lab script is for disposable runners only. For an existing isolated lab, use the following procedure.
 
@@ -70,7 +70,11 @@ The MSI keeps the original Windows upgrade UUID even when the vendor changes.
 Before signing, `protect-msi.ps1` marks newer versions for detection only
 and blocks downgrades in both interactive and silent installs. Hosted Windows builds test the real MSI against
 two synthetic related products. The fixtures have a registry marker only.
-Actual application data migrations require a separate test.
+To check a workspace migration, keep the old build and run
+`./packaging/test-upgrade.ps1 -Previous target/v0.14.0/app` after packaging the new version.
+The script uses separate JVMs and a temporary workspace. It checks SQLite integrity, profiles, account references, settings, history, favorites and drafts. It does not use real credentials.
+Use `./packaging/windows.ps1 -OutputDirectory target/recheck` to rebuild without replacing existing installers.
+
 The ZIP contains the full app image. The DEB ships the desktop menu directories required by xdg-utils on minimal Ubuntu installations. Linux packaging downloads the AppImage
 runtime, verifies its pinned SHA-256 and uses mksquashfs. To build offline
 supply the same verified file via `APPIMAGE_RUNTIME`. If upstream replaces
@@ -83,10 +87,8 @@ To repeat the check from the repository root, run
 `java packaging/Notices.java <app-directory> --verify`. Point it at the
 directory containing `cassview.jar`. See [notice maintenance](notice-review.md)
 when changing a dependency.
-The [workflow](../.github/workflows/build.yml) builds on push, PR, manual
-dispatch and release publication. Dependabot branches use the pull request
-run to avoid duplicate builds. Normal builds have read-only permissions.
-Only the [release job](releasing.md) can write to the repository.
+
+Private [workflow](../.github/workflows/build.yml) runs are manual. Public repositories also run checks on pushes and pull requests. Only [public release jobs](releasing.md) have write access. Builds exchange checksums without storing installers in Actions.
 
 ## Updates and checks
 

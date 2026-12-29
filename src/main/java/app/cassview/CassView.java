@@ -314,8 +314,8 @@ public class CassView extends JFrame {
             status.setText("Wait for active operations to finish before reconnecting.");return;
         }
         var profile=db.profile();
-        var password=new JPasswordField(24);
-        var identity=new JPasswordField(24);
+        var password=named(new JPasswordField(24),"Database password");
+        var identity=named(new JPasswordField(24),"Client certificate password");
         var useVault=new JCheckBox("Use saved password");
         var fields=new ArrayList<Object>();
         fields.add(link.badge());
@@ -499,23 +499,23 @@ public class CassView extends JFrame {
     void error(Exception e) { Ui.error(this,e); }
     private void connect() {
         if(connecting) return;
-        var env=new JComboBox<>(new String[]{"Production","Staging","Testing","Development"});
-        var saved = new JComboBox<Object>();
+        var env=named(new JComboBox<>(new String[]{"Production","Staging","Testing","Development"}),"Environment");
+        var saved = named(new JComboBox<Object>(),"Saved connection profile");
         saved.addItem("New connection");
         profiles.values().forEach(saved::addItem);
-        var name = new JTextField("Local");
-        var hosts = new JTextField("127.0.0.1",24);
-        var port = new JTextField("9042");
-        var dc = new JTextField("datacenter1");
-        var user = new JTextField();
-        var password = new JPasswordField();
+        var name = named(new JTextField("Local"),"Connection name");
+        var hosts = named(new JTextField("127.0.0.1",24),"Hosts, separated by commas");
+        var port = named(new JTextField("9042"),"Cassandra port");
+        var dc = named(new JTextField("datacenter1"),"Data center");
+        var user = named(new JTextField(),"Database username");
+        var password = named(new JPasswordField(),"Database password");
         var tls = new JCheckBox("TLS with hostname verification");
         var save = new JCheckBox("Save profile settings", true);
-        var accounts=new JComboBox<Object>();
+        var accounts=named(new JComboBox<Object>(),"Saved account");
         accounts.addItem("Select saved account");
         try { library.accounts().forEach(p->accounts.addItem(new Vault.Account(p))); }
         catch(Exception ex) { error(ex); }
-        var mode=new JComboBox<>(new String[]{"Enter once","Save after connecting","Use saved password"});
+        var mode=named(new JComboBox<>(new String[]{"Enter once","Save after connecting","Use saved password"}),"Password storage");
         mode.addActionListener(e->{
             password.setEnabled(mode.getSelectedIndex()!=2);
             if(!password.isEnabled()) password.setText("");

@@ -7,9 +7,12 @@ declared licenses and SHA-256 digests.
 
 In an installed application, look under `app/third-party/` on Windows or
 `lib/app/third-party/` on Linux. Folders named after JARs contain their
-embedded notices. For libraries without embedded files, `upstream/libraries.tsv`
+embedded notices. For libraries with supplemental files, `upstream/libraries.tsv`
 maps each JAR to its notice folder. `upstream/sources.tsv` records the SHA-256,
 relative filename and original source for each additional file.
+
+The JNA and jffi folders include their respective libffi notices. The Linux
+AppImage also contains its runtime license under `third-party/appimage/LICENSE`.
 
 The original JARs remain intact in the application's `lib` directory.
 The Java runtime has its own `legal` directory. Some projects offer multiple

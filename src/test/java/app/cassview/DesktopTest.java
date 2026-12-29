@@ -85,6 +85,18 @@ class DesktopTest {
                 assertEquals("Query results",first.grid.getAccessibleContext().getAccessibleName());
                 assertEquals("Search this page",first.results.search.getAccessibleContext().getAccessibleName());
                 assertEquals("Query keyspace",first.space.getAccessibleContext().getAccessibleName());
+                var transport=new Transport.Form();
+                var names=new java.util.HashSet<String>();
+                for(var field:java.util.List.of(transport.ca,transport.client,transport.password,
+                        transport.jump,transport.user,transport.port,transport.key,transport.knownHosts)){
+                    var label=field.getAccessibleContext().getAccessibleName();
+                    assertNotNull(label);
+                    assertTrue(names.add(label),label);
+                }
+                assertEquals(javax.accessibility.AccessibleRole.PASSWORD_TEXT,
+                    transport.password.getAccessibleContext().getAccessibleRole());
+                assertEquals("Browse for SSH identity file",
+                    transport.file(transport.key).getComponent(2).getAccessibleContext().getAccessibleName());
                 for(String key:java.util.List.of("ENTER","F","L","G")){
                     var binding=first.editor.getInputMap().get(KeyStroke.getKeyStroke("ctrl "+key));
                     assertNotNull(binding,key);

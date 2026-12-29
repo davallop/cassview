@@ -27,19 +27,33 @@ final class Release {
         return false;
     }
     static String latest()throws IOException {
-        var request=(HttpURLConnection)URI.create("https://api.github.com/repos/"+REPO+"/releases/latest").toURL().openConnection();
+        return latest(URI.create("https://api.github.com/repos/"+REPO+"/releases/latest"));
+    }
+    static String latest(URI endpoint)throws IOException {
+        var request=(HttpURLConnection)endpoint.toURL().openConnection();
         request.setInstanceFollowRedirects(false);
         request.setRequestProperty("User-Agent","CassView/"+VERSION);
         request.setConnectTimeout(5000);request.setReadTimeout(7000);
         try{
             int status=request.getResponseCode();
-            if(status==404)return "No public release found. Check the repository or try again later.";
+            if(status==404)return "No public stable release found. Private repositories and prereleases are not listed.";
+            if(status==429 || status==403 && "0".equals(request.getHeaderField("X-RateLimit-Remaining")))
+                return "GitHub's request limit was reached. Try again later.";
             if(status!=200)return "GitHub returned HTTP "+status+". Try again later.";
             try(var in=request.getInputStream()){
-                var tag=new ObjectMapper().readTree(in.readNBytes(1024*1024)).path("tag_name").asText();
-                return newer(tag)?"Available version: "+tag+"\nhttps://github.com/"+REPO+"/releases/latest":"No newer stable release found.";
+                return describe(in);
             }
         }finally{request.disconnect();}
+    }
+    static String describe(InputStream in)throws IOException {
+        var data=in.readNBytes(1024*1024+1);
+        if(data.length>1024*1024)throw new IOException("GitHub release response is too large.");
+        var release=new ObjectMapper().readTree(data);
+        if(!release.isObject())throw new IOException("Invalid GitHub release response.");
+        if(release.path("draft").asBoolean() || release.path("prerelease").asBoolean())
+            return "No newer stable release found.";
+        var tag=release.path("tag_name").asText();
+        return newer(tag)?"Available version: "+tag+"\nhttps://github.com/"+REPO+"/releases/latest":"No newer stable release found.";
     }
     static void check(CassView owner){
         if(!REPO.matches("[a-zA-Z0-9-]+/[a-zA-Z0-9_.-]+")){

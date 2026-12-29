@@ -1,14 +1,40 @@
 # Publish files only for an existing GitHub release. Dot-source for offline checks.
-param([string]$Directory='packages')
+param([string]$Directory='packages',[ValidateSet('Windows','Linux')][string]$Platform,
+      [switch]$Finalize,[string]$PrivateTag)
 $ErrorActionPreference='Stop'
 
-function Get-PackageSet([string]$Path,[string]$Version,
-        [ValidateSet('windows','linux')][string[]]$Platforms=@('windows','linux')) {
+function Get-PackageNames([string]$Version) {
     if($Version -notmatch '^\d+\.\d+\.\d+$'){throw 'Expected a numeric Maven version.'}
-    $groups=[ordered]@{
+    return [ordered]@{
         windows=@("CassView-$Version.msi","CassView-$Version-windows-x64.zip")
         linux=@("cassview_${Version}_amd64.deb","cassview-$Version-1.x86_64.rpm","CassView-$Version-x86_64.AppImage")
     }
+}
+
+function Merge-PackageChecks([string]$Version,[string]$Windows,[string]$Linux) {
+    $groups=Get-PackageNames $Version
+    $all=[ordered]@{}
+    foreach($os in $groups.Keys){
+        $json=if($os -eq 'windows'){$Windows}else{$Linux}
+        if(!$json){throw "Missing checks for $os"}
+        $entries=ConvertFrom-Json -InputObject $json -AsHashtable
+        $expected=$groups[$os]+@("SHA256SUMS-$os")
+        if($entries -isnot [System.Collections.IDictionary] -or $entries.Count -ne $expected.Count){
+            throw "Unexpected package count for $os"
+        }
+        foreach($file in $expected){
+            if($file -cnotin $entries.Keys -or $entries[$file] -isnot [string] -or $entries[$file] -cnotmatch '^[a-f0-9]{64}$'){
+                throw "Invalid digest for $file"
+            }
+            $all[$file]=$entries[$file]
+        }
+    }
+    return $all
+}
+
+function Get-PackageSet([string]$Path,[string]$Version,
+        [ValidateSet('windows','linux')][string[]]$Platforms=@('windows','linux')) {
+    $groups=Get-PackageNames $Version
     $hashes=[ordered]@{}
     foreach($platform in $Platforms){
         $platform=$platform.ToLowerInvariant()
@@ -62,20 +88,36 @@ function Read-GitHubJson([string]$Endpoint) {
     return $json | ConvertFrom-Json
 }
 
-function Publish-CassView([string]$Path) {
-    if($env:GITHUB_EVENT_NAME -ne 'release' -or $env:GITHUB_REPOSITORY -cne 'davallop/cassview'){
-        throw 'Requires a CassView release event.'
-    }
-    $event=Get-Content $env:GITHUB_EVENT_PATH -Raw | ConvertFrom-Json
+function Publish-CassView([string]$Path,[string]$Target,[switch]$Finalize,[string]$PrivateTag) {
     $version=([xml](Get-Content "$PSScriptRoot/../pom.xml" -Raw)).project.version
     $tag="v$version"
-    if($event.action -ne 'published' -or $event.release.tag_name -cne $tag){throw 'Tag and POM must match.'}
-    $hashes=Get-PackageSet $Path $version
     $api='repos/davallop/cassview'
-    $endpoint="$api/releases/$($event.release.id)"
+    if($PrivateTag){
+        if($env:GITHUB_ACTIONS -or $Target -or $Finalize){throw 'Private upload requires a local full build.'}
+        if($PrivateTag -cne $tag){throw 'Tag and POM must match.'}
+        if((Read-GitHubJson $api).private -ne $true){throw 'Private repository required.'}
+        $id=(Read-GitHubJson "$api/releases/tags/$tag").id
+    }else{
+        if($env:GITHUB_EVENT_NAME -ne 'release' -or $env:GITHUB_REPOSITORY -cne 'davallop/cassview'){
+            throw 'Requires a CassView release event.'
+        }
+        $event=Get-Content $env:GITHUB_EVENT_PATH -Raw | ConvertFrom-Json
+        if($event.action -ne 'published' -or $event.release.tag_name -cne $tag){throw 'Tag and POM must match.'}
+        $id=$event.release.id
+    }
+    if(!$id){throw 'Missing release ID.'}
+    if($Finalize){
+        $hashes=Merge-PackageChecks $version $env:WINDOWS_CHECKS $env:LINUX_CHECKS
+    } elseif($Target){
+        $hashes=Get-PackageSet $Path $version -Platforms $Target
+    } else {
+        $hashes=Get-PackageSet $Path $version
+    }
+    $endpoint="$api/releases/$id"
     $release=Read-GitHubJson $endpoint
     if($release.tag_name -cne $tag -or $release.draft){throw 'Release changed.'}
     $missing=@(Get-MissingAssets $release.assets $hashes)
+    if($Finalize -and $missing.Count){throw 'Incomplete release.'}
     if($missing.Count){
         $files=@($missing|ForEach-Object {Join-Path $Path $_})
         gh release upload $tag --repo davallop/cassview @files
@@ -83,7 +125,8 @@ function Publish-CassView([string]$Path) {
     }
     $release=Read-GitHubJson $endpoint
     if(@(Get-MissingAssets $release.assets $hashes).Count){throw 'Incomplete release.'}
-    if($release.prerelease -or $release.draft -or $release.tag_name -cne $tag){return}
+    if($release.draft -or $release.tag_name -cne $tag){throw 'Release changed.'}
+    if($PrivateTag -or $Target -or $release.prerelease){return}
     if((Read-GitHubJson "$api/releases/latest").id -ne $release.id){return}
     # Update only the download URLs, using the current main blob SHA as a concurrency guard.
     $readme=Read-GitHubJson "$api/contents/README.md?ref=main"
@@ -95,4 +138,4 @@ function Publish-CassView([string]$Path) {
     if($LASTEXITCODE){throw 'README update failed. Check branch rules or concurrent edits.'}
 }
 
-if($MyInvocation.InvocationName -ne '.'){Publish-CassView $Directory}
+if($MyInvocation.InvocationName -ne '.'){Publish-CassView $Directory $Platform -Finalize:$Finalize -PrivateTag $PrivateTag}

@@ -12,6 +12,39 @@ import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ReleaseTest {
+    @Test void updateCheckOverLoopback()throws Exception{
+        var server=com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress("127.0.0.1",0),0);
+        var status=new AtomicInteger(200);
+        var body=new AtomicReference<>("{\"tag_name\":\"v99.0.0\"}");
+        server.createContext("/latest",exchange->{
+            try(exchange){
+                byte[] bytes=body.get().getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                exchange.getResponseHeaders().set("X-RateLimit-Remaining","0");
+                exchange.sendResponseHeaders(status.get(),bytes.length);
+                exchange.getResponseBody().write(bytes);
+            }
+        });
+        server.start();
+        try {
+            var url=java.net.URI.create("http://127.0.0.1:"+server.getAddress().getPort()+"/latest");
+            assertTrue(Release.latest(url).contains("Available version: v99.0.0"));
+            for(String flag:List.of("prerelease","draft")){
+                body.set("{\""+flag+"\":true,\"tag_name\":\"v99.0.0\"}");
+                assertEquals("No newer stable release found.",Release.latest(url));
+            }
+            body.set("{\"tag_name\":\"v"+Release.VERSION+"\"}");
+            assertEquals("No newer stable release found.",Release.latest(url));
+            body.set("null");
+            assertThrows(java.io.IOException.class,()->Release.latest(url));
+            status.set(404);
+            assertTrue(Release.latest(url).contains("No public stable release"));
+            status.set(403);
+            assertTrue(Release.latest(url).contains("request limit"));
+            status.set(503);
+            assertTrue(Release.latest(url).contains("HTTP 503"));
+        } finally {server.stop(0);}
+    }
+
     @Test void releaseMetadata() throws Exception {
         assertTrue(Release.newer("v99.0.0"));
         assertFalse(Release.newer("v"+Release.VERSION));

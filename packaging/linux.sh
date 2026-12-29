@@ -31,6 +31,8 @@ if [[ ! -f $runtime ]]; then
     curl -fsSL --retry 2 https://github.com/AppImage/type2-runtime/releases/download/continuous/runtime-x86_64 -o "$runtime"
 fi
 echo "617aa77314d57c8b8e4fae9c3f0b35af7b30d5529cb69e98f64f92510ed98a46  $runtime" | sha256sum -c -
+install -Dm0644 packaging/appimage/LICENSE "$image/lib/app/third-party/appimage/LICENSE"
+echo "aa154fc9070614bbe7921f89db11efd1dba7a1f3a41685958110e2230f9c0ca1  $image/lib/app/third-party/appimage/LICENSE" | sha256sum -c -
 cp src/main/resources/cassview.png "$image/cassview.png"
 cp "$image/cassview.png" "$image/.DirIcon"
 cat > "$image/cassview.desktop" <<'DESKTOP'

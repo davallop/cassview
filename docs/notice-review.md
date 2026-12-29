@@ -3,8 +3,9 @@
 [Home](../README.md) · [Third-party notices](../THIRD_PARTY_NOTICES.md) · [Hashes](dependencies.csv)
 
 CassView 0.16.0 bundles 45 runtime JARs. Fourteen contain notice files.
-For the other 31, the [library map](../packaging/notices/libraries.tsv)
-points to 19 upstream folders with 64 files. The [source index](../packaging/notices/sources.tsv)
+For the other 31 and the additional libffi notice for JNA, the
+[library map](../packaging/notices/libraries.tsv) points to 20 upstream
+folders with 66 files. The [source index](../packaging/notices/sources.tsv)
 lists each SHA-256, relative path and source URL.
 
 ## Updating a library
@@ -21,9 +22,17 @@ and Java Keyring, whose notices come from the corresponding Maven source
 headers. Apache driver and Netty notices include references to optional
 components. Use the runtime inventory to identify the actual JARs.
 
-Matching files and Maven declarations does not resolve every redistribution
-question. Review native binaries, shaded dependencies, the AppImage runtime
-and the exact Java distribution used for each official release.
+## Native and shaded components
+
+| Component | Check |
+| --- | --- |
+| FlatLaf, SQLite JDBC, jkeychain | The original archives retain their native payloads. The packaging check compares embedded notices with the extracted files. |
+| JNA and jffi | Both ship native binaries. Each uses a different libffi snapshot. Keep the two upstream licenses separate. |
+| Shaded Guava and Netty | Keep the Apache driver's binary notices and Netty's referenced license files alongside the JARs. |
+| AppImage | The runtime digest in `linux.sh` matches [this revision](https://github.com/AppImage/type2-runtime/tree/fedfad51acc2860b2916a1eef32ba4a500ff31ef). The script checks the [runtime license](../packaging/appimage/LICENSE) before assembling the image. Review both when changing the runtime. |
+| Java | The local Oracle JDK 25 build and the hosted Temurin 21 build use different distributions. Both package scripts require the runtime's `legal/java.base/LICENSE`. Review the exact runtime before distribution. |
+
+These are file and provenance checks. They do not establish license compatibility or cover every nested native dependency.
 
 ## Inventory
 
@@ -58,7 +67,7 @@ Review shaded Java code, native binaries and bundled Java runtimes separately.
 | [jffi-1.3.9-native.jar](https://repo.maven.apache.org/maven2/com/github/jnr/jffi/1.3.9/) | The Apache Software License, Version 2.0 | Bundled upstream |
 | [jffi-1.3.9.jar](https://repo.maven.apache.org/maven2/com/github/jnr/jffi/1.3.9/) | The Apache Software License, Version 2.0 | Bundled upstream |
 | [jkeychain-1.1.0.jar](https://repo.maven.apache.org/maven2/pt/davidafsilva/apple/jkeychain/1.1.0/) | BSD 2-Clause License | Embedded files |
-| [jna-5.13.0.jar](https://repo.maven.apache.org/maven2/net/java/dev/jna/jna/5.13.0/) | LGPL-2.1-or-later / Apache-2.0 | Embedded files |
+| [jna-5.13.0.jar](https://repo.maven.apache.org/maven2/net/java/dev/jna/jna/5.13.0/) | LGPL-2.1-or-later / Apache-2.0 | Embedded files and libffi notice |
 | [jna-platform-5.13.0.jar](https://repo.maven.apache.org/maven2/net/java/dev/jna/jna-platform/5.13.0/) | LGPL-2.1-or-later / Apache-2.0 | Embedded files |
 | [jnr-a64asm-1.0.0.jar](https://repo.maven.apache.org/maven2/com/github/jnr/jnr-a64asm/1.0.0/) | The Apache Software License, Version 2.0 | Bundled upstream |
 | [jnr-constants-0.10.3.jar](https://repo.maven.apache.org/maven2/com/github/jnr/jnr-constants/0.10.3/) | The Apache Software License, Version 2.0 | Bundled upstream |

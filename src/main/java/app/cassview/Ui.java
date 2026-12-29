@@ -7,6 +7,10 @@ import java.util.concurrent.*;
 import java.util.function.Consumer;
 
 class Ui {
+    static <T extends JComponent> T named(T component,String name) {
+        component.getAccessibleContext().setAccessibleName(name);
+        return component;
+    }
     static JButton tool(Glyph glyph,String label,String hint,Runnable action) {
         var b=button(label,action);
         b.setIcon(glyph);
@@ -109,12 +113,12 @@ class Link {
         return Cql.structure(sql).matches("(?s).*\\b(DELETE|DROP|TRUNCATE)\\b.*");
     }
     boolean approve(Component parent,String preview,boolean destructive) {
-        var input=new JTextField();
+        var input=Ui.named(new JTextField(),"Type the connection name to confirm");
         var panel=new JPanel(new BorderLayout(5,8));
         panel.add(badge(),BorderLayout.NORTH);
         panel.add(Ui.text(preview));
         boolean prod=!java.util.Set.of("Development","Testing","Staging").contains(env);
-        var danger=new JTextField(10);
+        var danger=Ui.named(new JTextField(10),"Type DELETE to confirm the permanent change");
         var checks=new JPanel(new GridLayout(0,1));
         if(destructive) checks.add(Ui.bar(new JLabel("Permanent change. Type DELETE to confirm"),danger));
         if(prod) checks.add(Ui.bar(new JLabel("Type the connection name to confirm"),input));

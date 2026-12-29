@@ -109,11 +109,22 @@ record Transport(String ca,String client,char[] pass,String jump,String user,int
         final JTextField ca=new JTextField(22),client=new JTextField(22),jump=new JTextField(),user=new JTextField(),
                 port=new JTextField("22"),key=new JTextField(22),knownHosts=new JTextField(22);
         final JPasswordField password=new JPasswordField();
+        Form() {
+            named(ca,"CA certificate bundle");
+            named(client,"Client certificate file");
+            named(password,"Client certificate password");
+            named(jump,"SSH jump host");
+            named(user,"SSH username");
+            named(port,"SSH port");
+            named(key,"SSH identity file");
+            named(knownHosts,"SSH known hosts file");
+        }
         JPanel file(JTextField field) {
-            return bar(field,button("Browse…",()->{
+            var browse=button("Browse…",()->{
                 var chooser=new JFileChooser();
                 if(chooser.showOpenDialog(field)==JFileChooser.APPROVE_OPTION) field.setText(chooser.getSelectedFile().getAbsolutePath());
-            }));
+            });
+            return bar(field,named(browse,"Browse for "+field.getAccessibleContext().getAccessibleName()));
         }
         void fill(Profile.Route route) {
             ca.setText(route.ca()); client.setText(route.client()); jump.setText(route.jump());

@@ -13,6 +13,7 @@ java-driver-guava-shaded-4.19.4.jar	cassandra-java-driver
 java-keyring-1.0.4.jar	java-keyring
 jffi-1.3.9-native.jar	jffi
 jffi-1.3.9.jar	jffi
+jna-5.13.0.jar	jna
 jnr-a64asm-1.0.0.jar	jnr-a64asm
 jnr-constants-0.10.3.jar	jnr-constants
 jnr-ffi-2.2.11.jar	jnr-ffi

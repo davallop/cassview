@@ -4,16 +4,21 @@
 
 ## 0.16.0
 
+- The latest local verification passed 43 of 54 tests. Eleven required separate environments. The release checks used an isolated HTTP server, actual private prerelease metadata and an anonymous lookup. No public stable release was available.
+- The 0.14.0 build created a temporary workspace. The 0.16.0 build preserved its profile, account references, settings, history, favorites and drafts. SQLite integrity passed.
+- Java Access Bridge on Windows exposed the explorer connection, tabs, keyspace, editor, results and page search to a separate process. Speech output and native Linux screen readers remain untested.
+- The new release flow passed offline simulations. The previous [hosted packaging checks](https://github.com/davallop/cassview/actions/runs/52360685480) predate the change to direct uploads. No live upload was attempted with the new flow.
+
 - [Hosted validation](https://github.com/davallop/cassview/actions/runs/52356578794) passed 50 general tests on each Cassandra version. The isolated lab passed the remaining TLS, SSH and vault tests, including role changes on Cassandra 4.1.12.
 - The notice verifier rejected missing and modified supplemental files in local tests.
 - Both Windows credential tests passed locally, including account isolation, password replacement and deletion.
 - Desktop tests check accessible names for the editor, keyspace, results and page search. They verify keyboard bindings for Run, Find, Explorer and Results. These checks do not exercise a screen reader.
 
-- Windows Maven verification with a 256 MiB test JVM heap passed 42 tests. Eleven environment-dependent tests were skipped locally.
+- An earlier Windows Maven run passed 42 tests with a 256 MiB test JVM heap.
 - Desktop regression tests cover a schema refresh during a request, reconnect cleanup, credential prompts and page search counts.
 - Offline tests cover DELETE in batches, warning redaction for private statements and eviction of pages with large warnings.
 - Rendered the demo workspace on Windows in light mode at 1320 × 820 and dark mode at 990 × 610. The results toolbar switches to icons in the smaller window.
-- Native Linux accessibility, a full manual UI review and review of native and shaded dependencies remain open.
+- See the [native and shaded component review](notice-review.md). Final distribution and manual accessibility checks remain open.
 
 ## 0.15.0
 
