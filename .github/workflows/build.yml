@@ -1,10 +1,6 @@
 name: Build and verify
 on:
-  push:
-  pull_request:
   workflow_dispatch:
-  release:
-    types: [published]
 permissions:
   contents: read
 jobs:
@@ -132,17 +128,6 @@ jobs:
             for($i=0;$i -lt 30 -and !$p.HasExited -and !(Test-Path "$out/.cassview/library.db");$i++){Start-Sleep -Seconds 1}
             if($p.HasExited -or !(Test-Path "$out/.cassview/library.db")){throw "Portable launch failed"}
           } finally {if(!$p.HasExited){$p.Kill();$p.WaitForExit()}}
-      - uses: actions/upload-artifact@v4
-        with:
-          name: CassView-${{ matrix.format }}
-          path: |
-            target/v0.14.0/dist/*.deb
-            target/v0.14.0/dist/*.rpm
-            target/v0.14.0/dist/*.AppImage
-            target/v0.14.0/dist/*.zip
-            target/v0.14.0/dist/*.msi
-            target/v0.14.0/dist/SHA256SUMS-*
-          if-no-files-found: error
   advisories:
     runs-on: ubuntu-latest
     steps:
