@@ -22,6 +22,22 @@ Use the latest installer when updating.
 under the current user's home directory. Uninstalling leaves those files intact.
 Forget stored accounts inside CassView before removing that folder.
 
+## Orca on Ubuntu 24.04
+
+If Orca cannot read the editor, check that `libatk-wrapper-java-jni` is installed
+and Orca is running. For the amd64 DEB, start CassView with the Java accessibility
+bridge enabled for this session only.
+
+```bash
+GTK_MODULES=gail:atk-bridge NO_AT_BRIDGE=0 \
+JAVA_TOOL_OPTIONS="-Djavax.accessibility.assistive_technologies=org.GNOME.Accessibility.AtkWrapper \
+-Xbootclasspath/a:/usr/share/java/java-atk-wrapper.jar \
+-Dsun.boot.library.path=/opt/cassview/lib/runtime/lib:/usr/lib/x86_64-linux-gnu/jni \
+-Djava.library.path=/usr/lib/x86_64-linux-gnu/jni" /opt/cassview/bin/CassView
+```
+
+Press Ctrl+E for the editor, Ctrl+L for the schema filter and Ctrl+G for results.
+
 ## Check the download
 
 Compare the SHA-256 digest with a trusted copy of the matching checksum file.

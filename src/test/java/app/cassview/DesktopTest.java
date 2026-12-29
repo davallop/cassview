@@ -160,7 +160,11 @@ class DesktopTest {
                     app.selected().dirty=false;
                     app.close(app.selected());
                 } catch(Exception e) { throw new RuntimeException(e); }
-                app.close(second);
+                var tab=app.tabs.getAccessibleContext().getAccessibleChild(app.tabs.indexOfComponent(second)).getAccessibleContext();
+                second.caption.setText("orders.cql");
+                assertEquals("orders.cql",tab.getAccessibleName());
+                assertTrue(app.close(second));
+                assertEquals("orders.cql",tab.getAccessibleName());
                 first.editor.append(" ");
                 assertEquals(0,first.grid.getRowCount());
                 assertTrue(first.cache.isEmpty());

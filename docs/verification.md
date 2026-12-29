@@ -6,7 +6,10 @@
 
 - The latest local verification passed 43 of 54 tests. Eleven required separate environments. The release checks used an isolated HTTP server, actual private prerelease metadata and an anonymous lookup. No public stable release was available.
 - The 0.14.0 build created a temporary workspace. The 0.16.0 build preserved its profile, account references, settings, history, favorites and drafts. SQLite integrity passed.
-- Java Access Bridge on Windows exposed the explorer connection, tabs, keyspace, editor, results and page search to a separate process. Speech output and native Linux screen readers remain untested.
+- Windows used the packaged application files for this migration check. Ubuntu 24.04 under WSL used a DEB upgrade with dpkg. The DEB and AppImage both opened a fresh workspace on a virtual display. The AppImage used extract-and-run mode.
+- Local SHA-256 checks passed for the MSI, ZIP, DEB, RPM and AppImage. The RPM also passed its internal digest and launcher path checks. This run did not install the MSI or test an RPM-based distribution.
+- Java Access Bridge on Windows exposed the explorer connection, tabs, keyspace, editor, results and page search to a separate process. Windows Narrator remains untested.
+- On Ubuntu 24.04 under WSL, Orca and the [Java ATK bridge](installation.md#orca-on-ubuntu-2404) identified the editor, schema filter and results table on a virtual display. Orca reported 12 rows and 4 columns. Opening and closing a tab preserved accessible names without an index error. We checked speech logs with a dummy output device. Audio and physical desktop sessions remain untested.
 - The new release flow passed offline simulations. The previous [hosted packaging checks](https://github.com/davallop/cassview/actions/runs/52360685480) predate the change to direct uploads. No live upload was attempted with the new flow.
 
 - [Hosted validation](https://github.com/davallop/cassview/actions/runs/52356578794) passed 50 general tests on each Cassandra version. The isolated lab passed the remaining TLS, SSH and vault tests, including role changes on Cassandra 4.1.12.

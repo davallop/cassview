@@ -4,6 +4,7 @@
 
 - Verify both platform manifests without storing installers in GitHub Actions. Support direct uploads to an existing release.
 - Check workspace upgrades, improve connection form accessibility and clarify GitHub update messages.
+- Keep the latest query tab name available to screen readers while the tab closes.
 - Include libffi and AppImage runtime notices.
 
 - Stop Windows MSI installation when a newer version is present.

@@ -361,13 +361,18 @@ public class CassView extends JFrame {
         var q=new Query(this,link,ks,sql,table);
         String label=table==null?"Query "+(++counter):table.name();
         tabs.addTab(label,q);
+        // A screen reader can still request the page name after Swing has removed its index.
+        int index=tabs.indexOfComponent(q);
+        var page=tabs.getAccessibleContext().getAccessibleChild(index).getAccessibleContext();
+        page.setAccessibleName(label);
+        q.caption.addPropertyChangeListener("text",e->page.setAccessibleName(q.caption.getText()));
         var tab=new JPanel(new FlowLayout(FlowLayout.LEFT,3,0)); tab.setOpaque(false);
         var dot=title("",14); dot.setIcon(table==null?Glyph.FILE:Glyph.TABLE); dot.setForeground(link.color());
         tab.add(dot); q.caption.setText(label); tab.add(q.caption);
-        tabs.setToolTipTextAt(tabs.indexOfComponent(q),link+"   "+(table==null?label:table.qualified()));
+        tabs.setToolTipTextAt(index,link+"   "+(table==null?label:table.qualified()));
         var x=tool(Glyph.CLOSE,"","Close tab",()->close(q));
         x.setBorderPainted(false); x.setContentAreaFilled(false); x.setMargin(new Insets(0,5,0,5)); tab.add(x);
-        tabs.setTabComponentAt(tabs.indexOfComponent(q),tab);
+        tabs.setTabComponentAt(index,tab);
         tabs.setSelectedComponent(q); q.editor.requestFocusInWindow();
         draftsChanged();
         return q;
