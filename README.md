@@ -17,13 +17,13 @@ Choose your platform below. Each download includes Java.
 
 | Platform | Download | How to start |
 | --- | --- | --- |
-| Windows x64 | [**Download MSI**](https://github.com/davallop/cassview/releases/download/v0.14.0/CassView-0.14.0.msi) | Run the installer, then open CassView from Start. |
-| Windows x64 · Portable | [**Download ZIP**](https://github.com/davallop/cassview/releases/download/v0.14.0/CassView-0.14.0-windows-x64.zip) | Extract the entire ZIP and run `CassView.exe`. |
-| Ubuntu / Debian · amd64 | [**Download DEB**](https://github.com/davallop/cassview/releases/download/v0.14.0/cassview_0.14.0_amd64.deb) | Open the file with your package installer. |
-| Fedora / RHEL · x86_64 | [**Download RPM**](https://github.com/davallop/cassview/releases/download/v0.14.0/cassview-0.14.0-1.x86_64.rpm) | Install the file with your package manager. |
-| Linux x86_64 · Portable | [**Download AppImage**](https://github.com/davallop/cassview/releases/download/v0.14.0/CassView-0.14.0-x86_64.AppImage) | Make the file executable, then run it. |
+| Windows x64 | [**Download MSI**](https://github.com/davallop/cassview/releases/download/v1.0.0/CassView-1.0.0.msi) | Run the installer, then open CassView from Start. |
+| Windows x64 · Portable | [**Download ZIP**](https://github.com/davallop/cassview/releases/download/v1.0.0/CassView-1.0.0-windows-x64.zip) | Extract the entire ZIP and run `CassView.exe`. |
+| Ubuntu / Debian · amd64 | [**Download DEB**](https://github.com/davallop/cassview/releases/download/v1.0.0/cassview_1.0.0_amd64.deb) | Open the file with your package installer. |
+| Fedora / RHEL · x86_64 | [**Download RPM**](https://github.com/davallop/cassview/releases/download/v1.0.0/cassview-1.0.0-1.x86_64.rpm) | Install the file with your package manager. |
+| Linux x86_64 · Portable | [**Download AppImage**](https://github.com/davallop/cassview/releases/download/v1.0.0/CassView-1.0.0-x86_64.AppImage) | Make the file executable, then run it. |
 
-Packages are unsigned. [Checksums and all downloads](https://github.com/davallop/cassview/releases/tag/v0.14.0)
+Packages are unsigned. [Checksums and all downloads](https://github.com/davallop/cassview/releases/tag/v1.0.0)
 
 [Install and upgrade](docs/installation.md) · [Troubleshooting](docs/faq.md)
 

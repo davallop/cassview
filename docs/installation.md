@@ -14,9 +14,9 @@ Use the latest installer when updating.
 | --- | --- | --- |
 | Windows x64 | Run the MSI for the current user. Open CassView from Start. | Settings → Apps → Installed apps |
 | Windows portable | Extract the entire ZIP and run `CassView/CassView.exe`. | Delete the extracted application folder after closing it. |
-| Ubuntu amd64 | Run `sudo apt install ./cassview_0.14.0_amd64.deb`. | `sudo apt remove cassview` |
-| RPM x86_64 | From the package folder use `sudo dnf install ./cassview-0.14.0-1.x86_64.rpm` with the actual filename. | `sudo dnf remove cassview` |
-| Linux AppImage | Run `chmod +x CassView-0.14.0-x86_64.AppImage`, then launch that file. | Delete the AppImage after closing it. |
+| Ubuntu amd64 | Run `sudo apt install ./cassview_1.0.0_amd64.deb`. | `sudo apt remove cassview` |
+| RPM x86_64 | From the package folder use `sudo dnf install ./cassview-1.0.0-1.x86_64.rpm` with the actual filename. | `sudo dnf remove cassview` |
+| Linux AppImage | Run `chmod +x CassView-1.0.0-x86_64.AppImage`, then launch that file. | Delete the AppImage after closing it. |
 
 **Portable** refers to the application files. The app still saves preferences
 under the current user's home directory. Uninstalling leaves those files intact.
@@ -41,7 +41,7 @@ Press Ctrl+E for the editor, Ctrl+L for the schema filter and Ctrl+G for results
 ## Check the download
 
 Compare the SHA-256 digest with a trusted copy of the matching checksum file.
-From the download folder, run `Get-FileHash .\CassView-0.14.0.msi` in
+From the download folder, run `Get-FileHash .\CassView-1.0.0.msi` in
 PowerShell or `sha256sum --ignore-missing -c SHA256SUMS-linux` on Linux.
 Preview packages are unsigned. See [verified configurations](verification.md).
 

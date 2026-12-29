@@ -20,13 +20,13 @@ $version=([xml](Get-Content pom.xml -Raw)).project.version
 Get-PackageSet ./packages $version
 ```
 
-After approval, use a published private release whose numeric tag matches the POM. From a machine with an authenticated GitHub CLI, run `./packaging/release.ps1 -Directory ./packages -PrivateTag "v$version"`. The command verifies all seven files, uploads missing ones and compares their remote digests. It does not create releases, edit the README or change visibility.
+## Publish a stable release
 
-## Public repository
+1. Confirm repository visibility, owner approval, the commit on main and the tag. Ensure the POM, package names and README download links agree.
+2. Create a draft release for that commit. Upload the five installers and both manifests using GitHub CLI. Compare every asset digest against the local output from `Get-PackageSet` before publishing.
+3. Publish the draft as a stable release. Verify the latest tag, all seven digests and the README links again. The desktop update check uses an anonymous request and cannot discover private releases.
 
-Publishing a GitHub release in `davallop/cassview` triggers the release jobs. A tag push alone does not publish files. After the Cassandra, transport and dependency checks pass, each platform tests its installers and attaches them directly to Releases with its manifest. The release page can show a partial set while the jobs run.
-
-Only SHA-256 values and filenames pass between jobs. The final job checks the exact seven remote digests. Only the latest stable release updates the five download links and the release page link in the README on `main`. The desktop update check uses GitHub's unauthenticated latest-release endpoint and ignores drafts and prereleases.
+For an existing private release, run `./packaging/release.ps1 -Directory ./packages -PrivateTag "v$version"` to verify the files and upload missing assets. This command does not create releases or change visibility.
 
 ## Recover from failure
 

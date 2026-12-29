@@ -1,17 +1,10 @@
 name: Build and verify
 on:
-  push:
-    branches-ignore: ['dependabot/**']
-    tags-ignore: ['**']
-  pull_request:
   workflow_dispatch:
-  release:
-    types: [published]
 permissions:
   contents: read
 jobs:
   secure-lab:
-    if: github.event_name != 'pull_request' && (github.event_name == 'workflow_dispatch' || !github.event.repository.private)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -39,7 +32,6 @@ jobs:
             CASSVIEW_VAULT_TEST=true mvn -B -ntp -U -Dtest=VaultTest test
           '
   cassandra:
-    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -68,7 +60,6 @@ jobs:
           CASSVIEW_DISPOSABLE_DB: 'true'
           CASSVIEW_DESKTOP_TEST: 'true'
   windows:
-    if: github.event_name != 'release' && (github.event_name == 'workflow_dispatch' || !github.event.repository.private)
     runs-on: windows-latest
     outputs: &checks
       hashes: ${{ steps.verify.outputs.hashes }}
@@ -186,20 +177,12 @@ jobs:
           $version=([xml](Get-Content pom.xml -Raw)).project.version
           $checks=Get-PackageSet $env:DIST $version -Platforms $env:RUNNER_OS
           "hashes=$(ConvertTo-Json -Compress -InputObject $checks)" >> $env:GITHUB_OUTPUT
-      - name: Attach verified files directly to the existing release
-        if: github.event_name == 'release' && github.event.action == 'published' && !github.event.repository.private && github.repository == 'davallop/cassview'
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: ./packaging/release.ps1 -Directory $env:DIST -Platform $env:RUNNER_OS
   linux:
-    if: github.event_name != 'release' && (github.event_name == 'workflow_dispatch' || !github.event.repository.private)
     runs-on: ubuntu-latest
     outputs: *checks
     steps: *package
 
   advisories:
-    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -231,38 +214,3 @@ jobs:
           . ./packaging/release.ps1
           $version=([xml](Get-Content pom.xml -Raw)).project.version
           Merge-PackageChecks $version $env:WINDOWS_CHECKS $env:LINUX_CHECKS
-
-  publish-windows:
-    if: github.event_name == 'release' && github.event.action == 'published' && !github.event.repository.private && github.repository == 'davallop/cassview'
-    needs: [cassandra, advisories, secure-lab]
-    permissions:
-      contents: write
-    runs-on: windows-latest
-    outputs: *checks
-    steps: *package
-  publish-linux:
-    if: github.event_name == 'release' && github.event.action == 'published' && !github.event.repository.private && github.repository == 'davallop/cassview'
-    needs: [cassandra, advisories, secure-lab]
-    permissions:
-      contents: write
-    runs-on: ubuntu-latest
-    outputs: *checks
-    steps: *package
-  release:
-    if: github.event_name == 'release' && github.event.action == 'published' && !github.event.repository.private && github.repository == 'davallop/cassview'
-    needs: [publish-windows, publish-linux]
-    runs-on: ubuntu-latest
-    concurrency: cassview-publish
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - name: Verify seven remote digests before updating stable download links
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-          WINDOWS_CHECKS: ${{ needs.publish-windows.outputs.hashes }}
-          LINUX_CHECKS: ${{ needs.publish-linux.outputs.hashes }}
-        run: ./packaging/release.ps1 -Finalize

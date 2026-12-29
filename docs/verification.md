@@ -2,6 +2,12 @@
 
 [Home](../README.md) · [Run the tests](build.md)
 
+## 1.0.0
+
+- On Windows, 44 tests passed, including desktop and Credential Manager checks. Ten tests required additional services or database settings. Earlier Cassandra results are listed separately below.
+- The ZIP and administrative MSI extraction both contained the expected application JAR and opened a fresh workspace. The 0.14.0 workspace migrated successfully. This check did not register or uninstall the MSI on the host.
+- All 45 library hashes and declared licenses matched the inventory. OSV returned no matches for the submitted Maven versions. This check excludes the runtime and native libraries.
+
 ## 0.16.0
 
 - The latest local verification passed 43 of 54 tests. Eleven required separate environments. The release checks used an isolated HTTP server, actual private prerelease metadata and an anonymous lookup. No public stable release was available.

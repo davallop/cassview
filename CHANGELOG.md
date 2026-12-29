@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.16.0 · In development
+## 1.0.0
 
 - Verify both platform manifests without storing installers in GitHub Actions. Support direct uploads to an existing release.
 - Check workspace upgrades, improve connection form accessibility and clarify GitHub update messages.

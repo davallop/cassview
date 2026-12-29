@@ -8,7 +8,7 @@ Use JDK 21 or newer and Maven 3.9. Run from the repository root.
 
 ```sh
 mvn package
-java -jar target/v0.16.0/app/cassview.jar
+java -jar target/v1.0.0/app/cassview.jar
 ```
 
 Keep `lib/` beside the JAR. A Maven clean removes the version's build directory,
@@ -58,7 +58,7 @@ Stop the plaintext lab before reusing its port. Use the disposable cassandra acc
 
 Build on the target OS from a fresh checkout. Run Maven first. Both
 scripts include the launcher icon, notices and runtime and write packages
-to `target/v0.16.0/dist/`. Keep previous installers outside this directory
+to `target/v1.0.0/dist/`. Keep previous installers outside this directory
 when cleaning. Use a fresh output folder when rebuilding the same version.
 
 | Target | Tools | Command |
@@ -88,7 +88,7 @@ To repeat the check from the repository root, run
 directory containing `cassview.jar`. See [notice maintenance](notice-review.md)
 when changing a dependency.
 
-Private [workflow](../.github/workflows/build.yml) runs are manual. Public repositories also run checks on pushes and pull requests. Only [public release jobs](releasing.md) have write access. Builds exchange checksums without storing installers in Actions.
+The [workflow](../.github/workflows/build.yml) runs manually with read-only repository access. It checks both manifests without storing installers in Actions. See [release instructions](releasing.md).
 
 ## Updates and checks
 

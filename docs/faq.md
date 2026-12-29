@@ -12,7 +12,7 @@
 | The CSV includes hidden rows | Export saves the original current page. For selected rows and visible fields use Copy. |
 | Password cannot be saved | Unlock the OS keyring or use Enter once. Advanced profiles require manual entry. |
 | Missing drafts | Recovery must be enabled before editing. Reconnect under the same profile name. Closed tabs and PASSWORD statements are excluded. |
-| AppImage cannot mount | Try `./CassView-0.14.0-x86_64.AppImage --appimage-extract-and-run` or install the DEB. |
+| AppImage cannot mount | Try `./CassView-1.0.0-x86_64.AppImage --appimage-extract-and-run` or install the DEB. |
 | Update check unavailable | A build must identify a public GitHub repository with a published stable release. No check runs at startup. |
 
 Use **Settings → Data and privacy → View diagnostics** for recent error
