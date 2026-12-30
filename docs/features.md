@@ -18,7 +18,7 @@ Changing its generated query disables visual writes.
 | Environments | Mark Development, Testing, Staging or Production. Check each tab's badge before writing. |
 | Passwords | Enter once, save after a successful connection, reuse, replace or forget an account in the OS vault. |
 | TLS | Use JVM trust, a custom PEM or DER certificate, or a PKCS#12 client identity for mutual TLS. |
-| SSH | Forward to one node through OpenSSH. Choose a jump host, user, port, identity and trusted host file. |
+| SSH | Reach a single Cassandra node through an OpenSSH jump host. TLS is required. Choose a user, port, identity and trusted host file. |
 | Reconnect | Reopen a session while keeping tabs and text. Results clear and Allow changes resets. |
 | Explorer | Filter by keyspace, table or qualified name. Inspect keys, refresh metadata and toggle the sidebar. |
 
@@ -126,5 +126,5 @@ Draft recovery saves eligible text about two seconds after editing.
 History, recovery and file logging default to off. SQLite is unencrypted.
 Diagnostics record timestamps and categories. Review [privacy and recovery](stability.md).
 
-**Outside this preview** · Cluster monitoring, visual modeling and direct
-cross-cluster data transfers are outside the scope of this version.
+**Limitations** · CassView 1.0 does not include cluster monitoring, visual
+modeling or direct cross-cluster data transfers.

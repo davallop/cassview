@@ -13,13 +13,14 @@ Explore tables, run CQL, edit rows and compare schemas across clusters.
 
 ## Start CassView
 
-Choose your platform below. Each download includes Java.
+Choose your platform below. Each package includes Java and connects to an
+existing Cassandra cluster. You can also explore the built-in demo offline.
 
 | Platform | Download | How to start |
 | --- | --- | --- |
 | Windows x64 | [**Download MSI**](https://github.com/davallop/cassview/releases/download/v1.0.0/CassView-1.0.0.msi) | Run the installer, then open CassView from Start. |
 | Windows x64 · Portable | [**Download ZIP**](https://github.com/davallop/cassview/releases/download/v1.0.0/CassView-1.0.0-windows-x64.zip) | Extract the entire ZIP and run `CassView.exe`. |
-| Ubuntu / Debian · amd64 | [**Download DEB**](https://github.com/davallop/cassview/releases/download/v1.0.0/cassview_1.0.0_amd64.deb) | Open the file with your package installer. |
+| Ubuntu / Debian · amd64 | [**Download DEB**](https://github.com/davallop/cassview/releases/download/v1.0.0/cassview_1.0.0_amd64.deb) | From the download folder, run `sudo apt install ./cassview_1.0.0_amd64.deb` to install dependencies. |
 | Fedora / RHEL · x86_64 | [**Download RPM**](https://github.com/davallop/cassview/releases/download/v1.0.0/cassview-1.0.0-1.x86_64.rpm) | Install the file with your package manager. |
 | Linux x86_64 · Portable | [**Download AppImage**](https://github.com/davallop/cassview/releases/download/v1.0.0/CassView-1.0.0-x86_64.AppImage) | Make the file executable, then run it. |
 
@@ -44,6 +45,9 @@ Use a real test cluster for arbitrary CQL, authentication and schema changes.
 Choose **Connect**. Enter a profile name, contact points, port, local data
 center, environment and credentials. Use TLS for remote connections.
 Start with a read-only role. Double-click a table to read up to 100 rows.
+
+If you need a jump host, enable TLS and open **Connect → Advanced → SSH**.
+See [certificates and SSH tunnels](docs/administration.md#tls-and-ssh).
 
 **Before writing**, check the connection badge on the tab. Selecting a different
 connection in Explorer leaves existing tabs attached to their original connection.

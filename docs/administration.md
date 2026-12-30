@@ -59,8 +59,13 @@ logging policy. Changing a server password does not update the local vault.
 
 ## TLS and SSH
 
-Use **Connect → Advanced** to configure TLS and SSH separately. Changing
-advanced settings clears **Save profile settings**. Check it again to keep
+TLS encrypts the connection to Cassandra and verifies the server's identity.
+Enable it for remote connections. If the node is reachable only through a
+jump host, keep TLS enabled and configure SSH in **Connect → Advanced**.
+SSH carries the connection to the jump host. TLS protects it all the way
+to Cassandra.
+
+Changing advanced settings clears **Save profile settings**. Check it again to keep
 the host, port, SSH username and file paths after a successful connection.
 Those fields are stored in the user's profiles.properties. Key contents
 and passwords are excluded. Advanced profiles require **Enter once** and

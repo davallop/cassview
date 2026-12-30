@@ -63,8 +63,13 @@ when cleaning. Use a fresh output folder when rebuilding the same version.
 
 | Target | Tools | Command |
 | --- | --- | --- |
-| Windows x64 | JDK, WiX and PowerShell 7 | `./packaging/windows.ps1` |
+| Windows x64 | Eclipse Temurin JDK with JMODs, WiX and PowerShell 7 | `./packaging/windows.ps1` |
 | Ubuntu amd64 | JDK, Python 3, dpkg-dev, fakeroot, rpm, curl, squashfs-tools | `bash packaging/linux.sh` |
+
+Set `JAVA_HOME` to the Temurin JDK for Windows packaging. If the JDK archive
+omits `jmods`, obtain the matching JMOD archive for the same version, build
+and architecture. Verify both SHA-256 digests and place the module files in
+`JAVA_HOME/jmods` so that `java.base.jmod` is directly inside it.
 
 The MSI keeps the original Windows upgrade UUID even when the vendor changes.
 Before signing, `protect-msi.ps1` marks newer versions for detection only
@@ -88,7 +93,7 @@ To repeat the check from the repository root, run
 directory containing `cassview.jar`. See [notice maintenance](notice-review.md)
 when changing a dependency.
 
-The [workflow](../.github/workflows/build.yml) runs manually with read-only repository access. It checks both manifests without storing installers in Actions. See [release instructions](releasing.md).
+GitHub Actions is disabled for this repository. The optional [workflow](../.github/workflows/build.yml) requires manual dispatch if enabled. See [local release instructions](releasing.md).
 
 ## Updates and checks
 

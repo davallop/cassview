@@ -8,9 +8,9 @@
 2. Run `./packaging/test-release.ps1` in PowerShell 7.4 or newer. It uses temporary packages and a simulated GitHub CLI.
 3. [Build and test](build.md) on Windows and Linux. Keep both SHA-256 manifests next to the five packages. Checksums do not provide publisher signatures.
 
-## Private repository
+## Local release checks
 
-Only a manual **Build and verify** run starts hosted jobs in a private repository. A manual run consumes runner time, checks both manifests and discards the installers. No workflow uses Actions artifacts.
+GitHub Actions is disabled. Build both sets of packages locally. Check that the RPM build host, installer metadata and screenshots contain no private machine names, paths or credentials.
 
 For local verification without Actions, combine both builds in one folder and run these commands from the checkout in PowerShell.
 

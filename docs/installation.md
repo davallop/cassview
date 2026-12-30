@@ -6,9 +6,10 @@ Use the package for your operating system and CPU. The packages include Java.
 Close CassView and back up your `.cassview` folder before upgrading.
 Keep that backup private. OS vault entries are stored separately.
 
-Starting with 0.16.0, the Windows MSI checks for a newer installed version
-and stops before replacing it. Older installers do not have this guard.
-Use the latest installer when updating.
+The Windows 1.0.0 MSI and ZIP include Eclipse Temurin 25.0.5.1+2.
+The MSI stops if it detects a newer installed version. Linux packages
+include OpenJDK 21. On a minimal Linux system, use the native package
+manager to install desktop dependencies such as HarfBuzz.
 
 | System | Installation | Removal |
 | --- | --- | --- |

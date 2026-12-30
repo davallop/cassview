@@ -4,6 +4,9 @@
 
 ## 1.0.0
 
+- Both Windows launchers loaded the verified Eclipse Temurin JVM. The application JAR stayed identical across the runtime replacement.
+- Ubuntu 24.04 under QEMU upgraded the DEB from 0.14.0 and preserved the sample workspace. The DEB installed with apt and the AppImage in extract-and-run mode both opened a new workspace under Xvfb. The DEB was also removed successfully. The RPM passed digest and launcher checks. Installation on Fedora remains unverified for this version.
+
 - On Windows, 44 tests passed, including desktop and Credential Manager checks. Ten tests required additional services or database settings. Earlier Cassandra results are listed separately below.
 - The ZIP and administrative MSI extraction both contained the expected application JAR and opened a fresh workspace. The 0.14.0 workspace migrated successfully. This check did not register or uninstall the MSI on the host.
 - All 45 library hashes and declared licenses matched the inventory. OSV returned no matches for the submitted Maven versions. This check excludes the runtime and native libraries.
@@ -75,8 +78,6 @@ Linux checks used Ubuntu 24.04 amd64 under WSL 2. AppImage and extracted RPM
 created owner-only workspace directories. The Windows ZIP test requires an
 existing user home folder. All five artifacts passed SHA-256 verification.
 
-### Release limits
+### Historical release limits
 
-The GitHub workflow passed actionlint locally. Hosted builds, native Linux
-desktop accessibility, independent security review, official update checks
-and signing remain open.
+The 0.14.0 checks did not cover signing or an independent security audit.

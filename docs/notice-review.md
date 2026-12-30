@@ -2,7 +2,7 @@
 
 [Home](../README.md) · [Third-party notices](../THIRD_PARTY_NOTICES.md) · [Hashes](dependencies.csv)
 
-CassView 0.16.0 bundles 45 runtime JARs. Fourteen contain notice files.
+CassView 1.0.0 bundles 45 runtime JARs. Fourteen contain notice files.
 For the other 31 and the additional libffi notice for JNA, the
 [library map](../packaging/notices/libraries.tsv) points to 20 upstream
 folders with 66 files. The [source index](../packaging/notices/sources.tsv)
@@ -30,7 +30,7 @@ components. Use the runtime inventory to identify the actual JARs.
 | JNA and jffi | Both ship native binaries. Each uses a different libffi snapshot. Keep the two upstream licenses separate. |
 | Shaded Guava and Netty | Keep the Apache driver's binary notices and Netty's referenced license files alongside the JARs. |
 | AppImage | The runtime digest in `linux.sh` matches [this revision](https://github.com/AppImage/type2-runtime/tree/fedfad51acc2860b2916a1eef32ba4a500ff31ef). The script checks the [runtime license](../packaging/appimage/LICENSE) before assembling the image. Review both when changing the runtime. |
-| Java | The local Oracle JDK 25 build and the hosted Temurin 21 build use different distributions. Both package scripts require the runtime's `legal/java.base/LICENSE`. Review the exact runtime before distribution. |
+| Java | The published Windows builds use [Eclipse Temurin 25.0.5.1+2](https://github.com/adoptium/temurin25-binaries/releases/tag/jdk-25.0.5.1%2B2). Linux builds use Ubuntu OpenJDK 21. Verify the bundled runtime's `legal/java.base/LICENSE` and the notices for each module before distribution. |
 
 These are file and provenance checks. They do not establish license compatibility or cover every nested native dependency.
 
